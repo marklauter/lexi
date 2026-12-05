@@ -34,7 +34,7 @@ public static class ServiceCollectionExtensions
             .Match(CommonPatterns.CharacterLiteral(), TokenIds.CHAR_LITERAL)
             .Match(@"\(", TokenIds.OPEN_PARENTHESIS)
             .Match(@"\)", TokenIds.CLOSE_PARENTHESIS)
-            .Match("=|==", TokenIds.EQUAL)
+            .Match("==|=", TokenIds.EQUAL)
             .Match(">", TokenIds.GREATER_THAN)
             .Match(">=", TokenIds.GREATER_THAN_OR_EQUAL)
             .Match("<", TokenIds.LESS_THAN)

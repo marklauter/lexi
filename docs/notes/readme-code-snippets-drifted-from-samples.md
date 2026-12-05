@@ -1,11 +1,11 @@
 ---
 title: README code snippets drifted from the samples
-summary: The README's VocabularyBuilder examples omitted the two .Ignore registrations both samples have, and the Parser listing no longer matched Parser.cs. Synced from source 2026-07-16; the fix is uncommitted on spike/span-first-lexer.
+summary: The README's VocabularyBuilder examples omitted the two .Ignore registrations both samples have, and the Parser listing no longer matched Parser.cs. Synced 2026-07-16; the Predicate vocabulary drifted again (keyword order, the EQUAL pattern) and was re-synced for #74 on 2026-12-04. Closed.
 tags: [note, todo, lexi, docs]
 created: 2026-07-16
 priority: medium
 effort: low
-status: evolving
+status: closed
 ---
 
 # README code snippets drifted from the samples
@@ -19,3 +19,5 @@ status: evolving
 ## Resolution
 
 Synced 2026-07-16: the two `.Ignore` lines added to both examples, and the Parser listing regenerated verbatim from `Parser.cs`. The change sits uncommitted in the working tree on `spike/span-first-lexer`. Left to do: commit it. Also decide whether quoted-code drift deserves a CI check — the README quotes full files, so a diff against the source files would catch the next drift.
+
+**Closed 2026-12-04 (#74).** The Predicate vocabulary had drifted again: `true`/`false` sat after `Identifier`, so they lexed as identifiers, and `"=|=="` never matched `==`. The README block now matches `samples/Predicate/Predicate.Parsing/ServiceCollectionExtensions.cs`, and the sample uses `"==|="`. No CI drift check was added.
