@@ -55,7 +55,7 @@ public readonly ref struct Source
 
     /// <summary>The text from the offset on.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string Remaining() => text[Offset..].ToString();
+    public string Remaining() => text[Math.Min(Offset, text.Length)..].ToString();
 
     /// <summary>
     /// The symbol's text: a slice for a match, <c>"EOF"</c> at the end, or an error message for

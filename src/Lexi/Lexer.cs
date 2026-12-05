@@ -36,7 +36,7 @@ public sealed class Lexer(
     /// <param name="source">The source.</param>
     /// <remarks>
     /// The longest match wins; ties go to the first registered pattern. With no match, the symbol is
-    /// <see cref="Pattern.NoMatch"/> over the offending character and the offset does not advance. At the end,
+    /// <see cref="Pattern.NoMatch"/> over the offending character, and the returned source stays on it. At the end,
     /// the symbol is <see cref="Pattern.EndOfSource"/>.
     /// </remarks>
     public MatchResult NextMatch(Source source)

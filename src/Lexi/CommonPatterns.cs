@@ -22,7 +22,7 @@ public static partial class CommonPatterns
     public static partial Regex Whitespace();
 
     /// <summary>Matches an integer with an optional leading minus.</summary>
-    /// <remarks>The minus lexes <c>1-2</c> as <c>1</c>, <c>-2</c>; where minus is an operator, match unsigned digits.</remarks>
+    /// <remarks>The minus binds to the number, so <c>1-2</c> lexes as two numbers; where minus is an operator, match unsigned numbers.</remarks>
     [GeneratedRegex(@"\G\-?\d+", PatternOptions)]
     public static partial Regex IntegerLiteral();
 
@@ -36,15 +36,15 @@ public static partial class CommonPatterns
     [GeneratedRegex(@"\G\-?\d+(?:\.\d+)?[eE][+\-]?\d+", PatternOptions)]
     public static partial Regex ScientificNotationLiteral();
 
-    /// <summary>Matches a double-quoted string on one line, with backslash escapes.</summary>
+    /// <summary>Matches a double-quoted string with backslash escapes; a line break must be escaped.</summary>
     [GeneratedRegex(@"\G""(?:[^""\\\n\r]|\\.)*""", PatternOptions)]
     public static partial Regex QuotedStringLiteral();
 
-    /// <summary>Matches a single-quoted character: one character, an escape such as <c>\n</c>, or <c>\uXXXX</c>.</summary>
+    /// <summary>Matches a single-quoted character: one UTF-16 code unit, an escape such as <c>\n</c>, or <c>\uXXXX</c>.</summary>
     [GeneratedRegex(@"\G'(?:[^'\\]|\\[btnrf'""\\]|\\u[0-9A-Fa-f]{4})'", PatternOptions)]
     public static partial Regex CharacterLiteral();
 
-    /// <summary>Matches an ASCII letter or underscore followed by word characters.</summary>
+    /// <summary>Matches an ASCII letter or underscore followed by zero or more word characters.</summary>
     [GeneratedRegex(@"\G[a-zA-Z_]\w*", PatternOptions)]
     public static partial Regex Identifier();
 }
