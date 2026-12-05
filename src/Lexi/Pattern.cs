@@ -4,8 +4,7 @@ using System.Text.RegularExpressions;
 namespace Lexi;
 
 /// <summary>A regex or literal and the token id it produces. Build a vocabulary with <see cref="VocabularyBuilder"/>.</summary>
-[DebuggerDisplay("{tokenId}, {literal ?? regex?.ToString()}")]
-public sealed class Pattern
+public abstract class Pattern
 {
     /// <summary>Reserved token id for end of source.</summary>
     public const uint EndOfSource = 1U << 31;
@@ -19,7 +18,7 @@ public sealed class Pattern
     /// <param name="pattern">The regular expression.</param>
     /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
     public static Pattern New(string pattern, uint tokenId) =>
-        new(pattern, tokenId);
+        New(pattern, tokenId, RegexOptions.None);
 
     /// <inheritdoc cref="New(string, uint)"/>
     /// <param name="pattern">The regular expression.</param>
@@ -29,7 +28,7 @@ public sealed class Pattern
     public static Pattern New(string pattern, uint tokenId, RegexOptions regexOptions) =>
         (regexOptions & RegexOptions.RightToLeft) != 0
             ? throw new ArgumentException(RightToLeftMessage, nameof(regexOptions))
-            : new(pattern, tokenId, regexOptions);
+            : new RegexPattern(Anchor(pattern, regexOptions, Regex.InfiniteMatchTimeout), tokenId);
 
     /// <inheritdoc cref="New(string, uint, RegexOptions)"/>
     /// <param name="pattern">The regular expression.</param>
@@ -39,7 +38,7 @@ public sealed class Pattern
     public static Pattern New(string pattern, uint tokenId, RegexOptions regexOptions, TimeSpan matchTimeout) =>
         (regexOptions & RegexOptions.RightToLeft) != 0
             ? throw new ArgumentException(RightToLeftMessage, nameof(regexOptions))
-            : new(pattern, tokenId, regexOptions, matchTimeout);
+            : new RegexPattern(Anchor(pattern, regexOptions, matchTimeout), tokenId);
 
     /// <summary>
     /// Creates a <see cref="Pattern"/> from a <see cref="Regex"/>.
@@ -51,7 +50,7 @@ public sealed class Pattern
     public static Pattern New(Regex regex, uint tokenId) =>
         regex is { RightToLeft: true }
             ? throw new ArgumentException(RightToLeftMessage, nameof(regex))
-            : new(regex, tokenId);
+            : new RegexPattern(regex, tokenId);
 
     /// <summary>
     /// Creates a <see cref="Pattern"/> that matches <paramref name="text"/> exactly, without a regex.
@@ -59,14 +58,14 @@ public sealed class Pattern
     /// <param name="text">The text to match; not empty.</param>
     /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
     public static Pattern Literal(string text, uint tokenId) =>
-        new(text, tokenId, ignoreCase: false);
+        new LiteralPattern(text, tokenId, ignoreCase: false);
 
     /// <inheritdoc cref="Literal(string, uint)"/>
     /// <param name="text">The text to match; not empty.</param>
     /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
     /// <param name="ignoreCase">Compare with <see cref="StringComparison.OrdinalIgnoreCase"/>.</param>
     public static Pattern Literal(string text, uint tokenId, bool ignoreCase) =>
-        new(text, tokenId, ignoreCase);
+        new LiteralPattern(text, tokenId, ignoreCase);
 
     private const string RightToLeftMessage =
         "RightToLeft is not supported: the lexer matches forward from its current offset.";
@@ -76,68 +75,66 @@ public sealed class Pattern
         RegexOptions.Compiled |
         RegexOptions.Singleline;
 
-    // Exactly one of regex and literal is set.
-    private readonly Regex? regex;
-    private readonly string? literal;
-    private readonly StringComparison comparison;
-    private readonly uint tokenId;
+    private protected readonly uint tokenId;
 
-    private Pattern(Regex regex, uint tokenId)
-    {
-        this.regex = regex ?? throw new ArgumentNullException(nameof(regex));
-        this.tokenId = ValidTokenId(tokenId);
-    }
-
-    private Pattern(string text, uint tokenId, bool ignoreCase)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(text);
-        literal = text;
-        comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        this.tokenId = ValidTokenId(tokenId);
-    }
-
-    private static uint ValidTokenId(uint tokenId) =>
-        tokenId >= NoMatch
+    private protected Pattern(uint tokenId) =>
+        this.tokenId = tokenId >= NoMatch
             ? throw new ArgumentOutOfRangeException(nameof(tokenId), tokenId, $"Reserved token id conflict. Values from {NoMatch} up are reserved.")
             : tokenId;
 
-    private Pattern(string pattern, uint tokenId, RegexOptions regexOptions)
-        : this(pattern, tokenId, regexOptions, Regex.InfiniteMatchTimeout)
-    { }
+    private static Regex Anchor(string pattern, RegexOptions regexOptions, TimeSpan matchTimeout) =>
+        new(@$"\G(?:{pattern ?? throw new ArgumentNullException(nameof(pattern))})", DefaultRegexOptions | regexOptions, matchTimeout);
 
-    private Pattern(string pattern, uint tokenId, RegexOptions regexOptions, TimeSpan matchTimeout)
-        : this(new Regex(@$"\G(?:{pattern ?? throw new ArgumentNullException(nameof(pattern))})", DefaultRegexOptions | regexOptions, matchTimeout), tokenId)
-    { }
-
-    private Pattern(string pattern, uint tokenId)
-        : this(pattern, tokenId, DefaultRegexOptions)
-    { }
-
-    internal Symbol Match(
+    internal abstract Symbol Match(
         ReadOnlySpan<char> source,
-        int offset)
-    {
-        if (literal is not null)
-        {
-            // Ordinal comparisons compare UTF-16 units one to one, so a match is literal.Length long.
-            return source[offset..].StartsWith(literal, comparison)
-                ? new(offset, literal.Length, tokenId)
-                : new(offset, 0, tokenId | Pattern.NoMatch);
-        }
+        int offset);
 
-        // A \G-anchored regex yields a match at offset or none. A caller-supplied Regex may lack \G and find a
-        // match further on; only a match that starts at offset counts. EnumerateMatches yields ValueMatch
-        // structs and allocates no Match object — unlike regex.Match(source, offset).
-        foreach (var match in regex!.EnumerateMatches(source, offset))
+    [DebuggerDisplay("{tokenId}, {regex}")]
+    private sealed class RegexPattern(Regex regex, uint tokenId) : Pattern(tokenId)
+    {
+        private readonly Regex regex = regex ?? throw new ArgumentNullException(nameof(regex));
+
+        internal override Symbol Match(
+            ReadOnlySpan<char> source,
+            int offset)
         {
-            if (match.Index == offset)
+            // A \G-anchored regex yields a match at offset or none. A caller-supplied Regex may lack \G and find a
+            // match further on; only a match that starts at offset counts. EnumerateMatches yields ValueMatch
+            // structs and allocates no Match object — unlike regex.Match(source, offset).
+            foreach (var match in regex.EnumerateMatches(source, offset))
             {
-                return new(match.Index, match.Length, tokenId);
+                if (match.Index == offset)
+                {
+                    return new(match.Index, match.Length, tokenId);
+                }
+
+                break;
             }
 
-            break;
+            return new(offset, 0, tokenId | NoMatch);
+        }
+    }
+
+    [DebuggerDisplay("{tokenId}, {text}")]
+    private sealed class LiteralPattern : Pattern
+    {
+        private readonly string text;
+        private readonly StringComparison comparison;
+
+        public LiteralPattern(string text, uint tokenId, bool ignoreCase)
+            : base(tokenId)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(text);
+            this.text = text;
+            comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         }
 
-        return new(offset, 0, tokenId | Pattern.NoMatch);
+        // Ordinal comparisons compare UTF-16 units one to one, so a match is text.Length long.
+        internal override Symbol Match(
+            ReadOnlySpan<char> source,
+            int offset) =>
+            source[offset..].StartsWith(text, comparison)
+                ? new(offset, text.Length, tokenId)
+                : new(offset, 0, tokenId | NoMatch);
     }
 }
