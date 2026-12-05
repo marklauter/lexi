@@ -16,4 +16,9 @@
 		<ProjectReference Include="..\..\..\src\Lexi\Lexi.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- The REPL colors and names tokens by TokenIds. -->
+		<InternalsVisibleTo Include="Predicate.REPL" />
+	</ItemGroup>
+
 </Project>

@@ -53,5 +53,18 @@ public sealed class PredicateParserErrorTests(Parser parser)
         var exception = Assert.Throws<UnexpectedTokenException>(() => parser.Parse("from T where x = 1 @"));
 
         Assert.StartsWith("unexpected token '@' at 19.", exception.Message, StringComparison.Ordinal);
+        Assert.Equal(19, exception.Offset);
     }
+
+    [Theory]
+    [InlineData("from T where", 12)]
+    [InlineData("from T where x = 1 skip -1", 24)]
+    [InlineData("from T where x = 99999999999", 17)]
+    [InlineData("from T where x = 1e999", 17)]
+    public void Parse_Error_CarriesTheOffset(string source, int offset) =>
+        Assert.Equal(offset, Assert.ThrowsAny<ParseException>(() => parser.Parse(source)).Offset);
+
+    [Fact]
+    public void ParseException_WithoutOffset_ReportsMinusOne() =>
+        Assert.Equal(-1, new ParseException("message").Offset);
 }

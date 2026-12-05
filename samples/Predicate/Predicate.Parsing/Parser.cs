@@ -163,7 +163,7 @@ public sealed class Parser(Lexer lexer)
         var count = ParseInt32(in matchResult);
         return count >= 0
             ? count
-            : throw new ParseException($"count '{count}' at {matchResult.Symbol.Offset} is negative.");
+            : throw new ParseException($"count '{count}' at {matchResult.Symbol.Offset} is negative.", matchResult.Symbol.Offset);
     }
 
     private static int ParseInt32(ref readonly MatchResult matchResult)
@@ -171,7 +171,7 @@ public sealed class Parser(Lexer lexer)
         var value = matchResult.Source.ReadSymbol(in matchResult.Symbol);
         return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer)
             ? integer
-            : throw new ParseException($"integer literal '{value}' at {matchResult.Symbol.Offset} is out of range.");
+            : throw new ParseException($"integer literal '{value}' at {matchResult.Symbol.Offset} is out of range.", matchResult.Symbol.Offset);
     }
 
     private static double ParseDouble(ref readonly MatchResult matchResult)
@@ -180,7 +180,7 @@ public sealed class Parser(Lexer lexer)
         var number = double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
         return double.IsFinite(number)
             ? number
-            : throw new ParseException($"numeric literal '{value}' at {matchResult.Symbol.Offset} is out of range.");
+            : throw new ParseException($"numeric literal '{value}' at {matchResult.Symbol.Offset} is out of range.", matchResult.Symbol.Offset);
     }
 
     private static void Expect(ref readonly MatchResult matchResult, uint tokenId, string expected)
@@ -193,8 +193,8 @@ public sealed class Parser(Lexer lexer)
 
     private static ParseException Unexpected(ref readonly MatchResult matchResult, string expected) =>
         matchResult.Symbol.IsEndOfSource
-            ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.")
-            : new UnexpectedTokenException($"unexpected token '{Read(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.");
+            ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset)
+            : new UnexpectedTokenException($"unexpected token '{Read(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset);
 
     // The symbol's own text: a NoMatch symbol spans the one offending character.
     private static string Read(ref readonly MatchResult matchResult) =>
