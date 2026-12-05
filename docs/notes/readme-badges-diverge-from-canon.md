@@ -28,6 +28,6 @@ Applied — `README.md:1-5` now matches canon's block exactly, with `MSL.Lexi` s
 
 The hardcoded shield was a maintenance obligation: every release had to remember to bump it, and it was already stale-by-design in this branch — `v2.2.2` was still *true* while unreleased, and would have silently become a lie the moment `v3.0.0` published. The dynamic badge removes the step rather than deferring it, which is why the badge bump is no longer on the [[lexi-3-0-0-is-a-breaking-release]] release checklist.
 
-## Not adopted
+## Armory branding adopted
 
-Canon also carries MSL Armory branding under the badges — an `![MSL Armory](.../images/msl.armory.small.png)` image and the tagline *"Another weapon from the MSL Armory"*. Lexi has neither, and `images/` holds only `lexi.png` / `lexi.svg`. Adopting it means copying the asset in, which is a branding decision rather than a badge fix, so it is left alone. Raise separately if lexi should join the armory branding.
+The README now carries the canon MSL Armory image (`images/msl.armory.small.png`) and the tagline *"Another weapon from the MSL Armory"*, matching plumber, pool and DynamoDbLite.
