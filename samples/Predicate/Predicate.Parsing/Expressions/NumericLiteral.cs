@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using System.Runtime.CompilerServices;
 
 namespace Predicate.Parsing.Expressions;
 
@@ -12,21 +11,16 @@ public sealed record NumericLiteral(
         ? Type
         : throw new ArgumentOutOfRangeException(nameof(Type));
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsNaN() => Type == NumericTypes.NotANumber;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int ToInt32() => Convert.ToInt32(Math.Round(Value, 0));
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static NumericLiteral FromInt32(int value) => new(
             NumericTypes.Integer,
             Convert.ToDouble(value));
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double ToDouble() => Value;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static NumericLiteral FromDouble(double value) => new(
             NumericTypes.FloatingPoint,
             value);

@@ -1,19 +1,15 @@
 ﻿using Lexi;
-using System.Runtime.CompilerServices;
 
 namespace Predicate.Parsing;
 
 internal static class SymbolExtensions
 {
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsComparisonOperator(this Symbol symbol) =>
         symbol.TokenId is TokenIds.EQUAL or TokenIds.NOT_EQUAL or TokenIds.LESS_THAN or TokenIds.GREATER_THAN or TokenIds.LESS_THAN_OR_EQUAL or TokenIds.GREATER_THAN_OR_EQUAL or TokenIds.STARTS_WITH or TokenIds.ENDS_WITH or TokenIds.CONTAINS;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsKeyword(this Symbol symbol) =>
         symbol.TokenId is TokenIds.FROM or TokenIds.WHERE or TokenIds.SKIP or TokenIds.TAKE;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsIdentifier(this Symbol symbol) =>
         symbol.TokenId == TokenIds.IDENTIFIER;
 }

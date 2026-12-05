@@ -1,6 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-
-namespace Predicate.Parsing.Expressions;
+﻿namespace Predicate.Parsing.Expressions;
 
 public sealed record ComparisonOperator(
     ComparisonOperators Value)
@@ -10,7 +8,6 @@ public sealed record ComparisonOperator(
         ? Value
         : throw new ArgumentOutOfRangeException(nameof(Value));
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ComparisonOperator FromUInt32(uint tokenId) => tokenId switch
     {
         TokenIds.EQUAL => new(ComparisonOperators.Equal),
@@ -25,10 +22,8 @@ public sealed record ComparisonOperator(
         _ => throw new ArgumentOutOfRangeException(nameof(tokenId)),
     };
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ComparisonOperators ToComparisonOperators() => Value;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ComparisonOperator FromComparisonOperators(ComparisonOperators value) => new(value);
 
     public override string ToString() => Value.ToString();

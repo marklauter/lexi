@@ -1,6 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-
-namespace Math.Parsing.Expressions;
+﻿namespace Math.Parsing.Expressions;
 
 public sealed record Number(
     NumericTypes Type,
@@ -8,10 +6,8 @@ public sealed record Number(
     : Expression
 {
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsNaN() => Type == NumericTypes.NotANumber;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override double Evaluate() => Value;
 
     public override IEnumerable<Expression> Children() => [];

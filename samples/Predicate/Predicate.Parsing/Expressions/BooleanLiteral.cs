@@ -1,18 +1,13 @@
-﻿using System.Runtime.CompilerServices;
-
-namespace Predicate.Parsing.Expressions;
+﻿namespace Predicate.Parsing.Expressions;
 
 public sealed record BooleanLiteral(
     bool Value)
     : Expression
 {
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool ToBoolean() => Value;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static BooleanLiteral FromBoolean(bool value) => new(value);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static BooleanLiteral FromString(string value)
     {
         ArgumentNullException.ThrowIfNull(value);

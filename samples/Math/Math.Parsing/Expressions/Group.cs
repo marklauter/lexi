@@ -1,6 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-
-namespace Math.Parsing.Expressions;
+﻿namespace Math.Parsing.Expressions;
 
 public sealed record Group(
     Expression Expression)
@@ -11,7 +9,6 @@ public sealed record Group(
         yield return Expression;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override double Evaluate() => Expression.Evaluate();
 
     public override void Print(string indent = "")

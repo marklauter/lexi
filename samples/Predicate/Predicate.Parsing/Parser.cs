@@ -3,7 +3,6 @@ using Predicate.Parsing.Exceptions;
 using Predicate.Parsing.Expressions;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 
 namespace Predicate.Parsing;
 
@@ -327,7 +326,6 @@ public sealed class Parser(Lexer lexer)
         throw new UnexpectedTokenException($"unexpected token '{matchResult.Source.ReadSymbol(in matchResult.Symbol)}' at offset {matchResult.Source.Offset}. expected ({nameof(Keywords.Skip)} | {nameof(Keywords.Take)}).");
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void CheckEndOfSource(ref readonly MatchResult matchResult)
     {
         if (IsEndOfSource(in matchResult))
@@ -336,6 +334,5 @@ public sealed class Parser(Lexer lexer)
         }
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsEndOfSource(ref readonly MatchResult matchResult) => matchResult.Symbol.IsEndOfSource;
 }
