@@ -89,8 +89,8 @@ public sealed class LexiTests(Lexer lexer)
             .Match("<", TokenIds.LESS_THAN)
             .Match("<=", TokenIds.LESS_THAN_OR_EQUAL)
             .Match("!=", TokenIds.NOT_EQUAL)
-            .Ignore(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE)
-            .Ignore(CommonPatterns.NewLine(), TokenIds.WHITE_SPACE)
+            .Ignore(CommonPatterns.Whitespace())
+            .Ignore(CommonPatterns.NewLine())
             .Build();
 
         var match = lexer.NextMatch(source);
@@ -158,8 +158,8 @@ public sealed class LexiTests(Lexer lexer)
             .Match(@"\(", TokenIds.OPEN_PARENTHESIS)
             .Match(@"\)", TokenIds.CLOSE_PARENTHESIS)
             .Match("==|=", TokenIds.EQUAL)
-            .Ignore(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE)
-            .Ignore(CommonPatterns.NewLine(), TokenIds.WHITE_SPACE)
+            .Ignore(CommonPatterns.Whitespace())
+            .Ignore(CommonPatterns.NewLine())
             .Build();
 
         var match = lexer.NextMatch(source);

@@ -25,8 +25,8 @@ public static class ServiceCollectionExtensions
             .Match("%", TokenIds.MODULUS)
             .Match(@"\(", TokenIds.OPEN_PARENTHESIS)
             .Match(@"\)", TokenIds.CLOSE_PARENTHESIS)
-            .Ignore(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE)
-            .Ignore(CommonPatterns.NewLine(), TokenIds.WHITE_SPACE);
+            .Ignore(CommonPatterns.Whitespace())
+            .Ignore(CommonPatterns.NewLine());
 
         services.TryAddSingleton(serviceProvider => builder.Build());
         services.TryAddTransient<Parser>();

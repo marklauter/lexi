@@ -25,8 +25,8 @@ public sealed class SQLiteTest
         .Match(nameof(StatementTokens.Insert), (uint)StatementTokens.Insert)
         .Match(nameof(StatementTokens.Update), (uint)StatementTokens.Update)
         .Match(nameof(StatementTokens.Delete), (uint)StatementTokens.Delete)
-        .Ignore(CommonPatterns.NewLine(), (uint)StatementTokens.Whitespace)
-        .Ignore(CommonPatterns.Whitespace(), (uint)StatementTokens.Whitespace)
+        .Ignore(CommonPatterns.NewLine())
+        .Ignore(CommonPatterns.Whitespace())
         .Build();
 
     [Fact]

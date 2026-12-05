@@ -8,7 +8,6 @@ namespace Lexi.Tests;
 public sealed partial class UnanchoredRegexTests
 {
     private const uint Word = 1;
-    private const uint Space = 2;
     private const uint Number = 3;
 
     [GeneratedRegex("[a-z]+")]
@@ -55,7 +54,7 @@ public sealed partial class UnanchoredRegexTests
         var lexer = VocabularyBuilder
             .Create()
             .Match("[a-z]+", Word)
-            .Ignore(UnanchoredSpace(), Space)
+            .Ignore(UnanchoredSpace())
             .Build();
 
         var match = lexer.NextMatch("ab cd");

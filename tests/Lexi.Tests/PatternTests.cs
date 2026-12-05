@@ -74,8 +74,25 @@ public sealed class PatternTests
     [InlineData(Pattern.NoMatch)]
     [InlineData(Pattern.EndOfSource)]
     [InlineData(Pattern.NoMatch + 1)]
-    public void New_ReservedTokenId_Throws(uint reservedTokenId) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Pattern.New("a", reservedTokenId));
+    public void New_ReservedTokenId_Throws(uint reservedTokenId)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => Pattern.New("a", reservedTokenId));
+        Assert.Equal("tokenId", exception.ParamName);
+        Assert.Equal(reservedTokenId, exception.ActualValue);
+    }
+
+    [Fact]
+    public void New_WithTimeout_RightToLeftOption_Throws() =>
+        Assert.Throws<ArgumentException>(
+            () => Pattern.New("a", 1, RegexOptions.RightToLeft, TimeSpan.FromSeconds(1)));
+
+    [Fact]
+    public void New_WithTimeout_CatastrophicPattern_ThrowsRegexMatchTimeout()
+    {
+        var lexer = new Lexer([Pattern.New("(a|aa)+c", 1, RegexOptions.None, TimeSpan.FromMilliseconds(10))], []);
+
+        _ = Assert.Throws<RegexMatchTimeoutException>(() => lexer.NextMatch(new string('a', 40) + "!"));
+    }
 
     [Fact]
     public void New_TokenIdJustBelowReserved_Succeeds()

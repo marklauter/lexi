@@ -147,8 +147,8 @@ public static IServiceCollection AddParser(this IServiceCollection services)
         .Match("%", TokenIds.MODULUS)
         .Match(@"\(", TokenIds.OPEN_PARENTHESIS)
         .Match(@"\)", TokenIds.CLOSE_PARENTHESIS)
-        .Ignore(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE)
-        .Ignore(CommonPatterns.NewLine(), TokenIds.WHITE_SPACE);
+        .Ignore(CommonPatterns.Whitespace())
+        .Ignore(CommonPatterns.NewLine());
 
     // register the lexer with the service collection
     services.TryAddSingleton(serviceProvider => builder.Build());
@@ -196,8 +196,8 @@ public static IServiceCollection AddParser(this IServiceCollection services)
         .Match("<", TokenIds.LESS_THAN)
         .Match("<=", TokenIds.LESS_THAN_OR_EQUAL)
         .Match("!=", TokenIds.NOT_EQUAL)
-        .Ignore(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE)
-        .Ignore(CommonPatterns.NewLine(), TokenIds.WHITE_SPACE);
+        .Ignore(CommonPatterns.Whitespace())
+        .Ignore(CommonPatterns.NewLine());
 
     // register the lexer with the service collection
     services.TryAddSingleton(serviceProvider => builder.Build());
