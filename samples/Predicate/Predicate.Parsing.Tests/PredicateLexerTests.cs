@@ -26,4 +26,3 @@ public sealed class PredicateLexerTests(Lexer lexer)
     public void BooleanKeyword_LexesAsLiteral(string source, uint expected) =>
         Assert.Equal(expected, lexer.NextMatch(source).Symbol.TokenId);
 }
-
