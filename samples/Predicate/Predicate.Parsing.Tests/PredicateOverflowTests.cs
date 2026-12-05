@@ -11,7 +11,7 @@ public sealed class PredicateOverflowTests(Parser parser)
 
     [Theory]
     [InlineData("from a where b = 99999999999")]
-    [InlineData("from a take 99999999999")]
+    [InlineData("from a where b = 1 take 99999999999")]
     public void Parse_IntegerOverflow_ThrowsParseException(string source) =>
-        Assert.ThrowsAny<ParseException>(() => parser.Parse(source));
+        Assert.Throws<ParseException>(() => parser.Parse(source));
 }

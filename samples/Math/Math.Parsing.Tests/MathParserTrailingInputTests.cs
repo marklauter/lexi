@@ -41,6 +41,8 @@ public sealed class MathParserTrailingInputTests(Parser parser)
     [InlineData("-2 * 3", -6)]
     [InlineData("-(1 + 2)", -3)]
     [InlineData("-1.5", -1.5)]
+    [InlineData("-1e3", -1000)]
+    [InlineData("--(1)", 1)]
     public void Parse_UnaryMinus_Negates(string source, double expected) =>
         Assert.Equal(expected, parser.Parse(source).Evaluate());
 
@@ -48,7 +50,38 @@ public sealed class MathParserTrailingInputTests(Parser parser)
     public void Parse_TrailingWhitespaceAfterOperator_ThrowsUnexpectedEndOfSource() =>
         Assert.Throws<UnexpectedEndOfSourceException>(() => parser.Parse("1 + "));
 
+    [Theory]
+    [InlineData("99999999999")]
+    [InlineData("2147483648")]
+    [InlineData("-2147483649")]
+    [InlineData("99999999999999999999")]
+    public void Parse_IntegerOverflow_ThrowsParseException(string source) =>
+        Assert.Throws<ParseException>(() => parser.Parse(source));
+
+    [Theory]
+    [InlineData("-2147483648", int.MinValue)]
+    [InlineData("2147483647", int.MaxValue)]
+    public void Parse_IntegerAtRangeLimit_IsNumber(string source, int expected)
+    {
+        var number = Assert.IsType<Number>(parser.Parse(source));
+        Assert.Equal(NumericTypes.Integer, number.Type);
+        Assert.Equal(expected, number.Value);
+    }
+
     [Fact]
-    public void Parse_IntegerOverflow_ThrowsParseException() =>
-        Assert.ThrowsAny<ParseException>(() => parser.Parse("99999999999"));
+    public void Parse_NegatedGroup_IsNegation() =>
+        Assert.IsType<Negation>(parser.Parse("-(1)"));
+
+    [Fact]
+    public void Parse_LongRunOfMinusSigns_DoesNotOverflowTheStack() =>
+        Assert.Equal(-1, parser.Parse(new string('-', 100_001) + "1").Evaluate());
+
+    [Theory]
+    [InlineData("(1 x)", "'x'")]
+    [InlineData("1 + $abc def", "'$'")]
+    public void Parse_UnlexableCharacter_ThrowsUnexpectedTokenNamingIt(string source, string quoted)
+    {
+        var exception = Assert.Throws<UnexpectedTokenException>(() => parser.Parse(source));
+        Assert.Contains(quoted, exception.Message, StringComparison.Ordinal);
+    }
 }

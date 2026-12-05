@@ -1,4 +1,4 @@
-﻿using Math.Parsing.Expressions;
+using Math.Parsing.Expressions;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Math.Parsing.Tests;
