@@ -21,3 +21,5 @@ status: closed
 Synced 2026-07-16: the two `.Ignore` lines added to both examples, and the Parser listing regenerated verbatim from `Parser.cs`. The sync shipped with the span-first lexer (#29).
 
 **Closed 2026-12-04 (#74).** The Predicate vocabulary had drifted again: `true`/`false` sat after `Identifier`, so they lexed as identifiers, and `"=|=="` never matched `==`. The README block now matches `samples/Predicate/Predicate.Parsing/ServiceCollectionExtensions.cs`, and the sample uses `"==|="`. A CI check that diffs the quoted blocks against the source files would catch the next drift; it is not built, and whether to build it is undecided.
+
+**Superseded 2026-12-05.** The README no longer quotes sample code; the quoted snippets now live in the wiki's Sample-Math and Sample-Predicate pages, so the drift risk and any diff check apply there.
