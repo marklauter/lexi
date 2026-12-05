@@ -38,8 +38,15 @@ public sealed class Pattern
     /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="NoMatch"/>.</param>
     /// <param name="regexOptions">The <see cref="RegexOptions"/> applied when compiling the pattern.</param>
     /// <returns>The new <see cref="Pattern"/>.</returns>
+    /// <remarks>
+    /// The pattern is wrapped in <c>\G(?:…)</c>, so <see cref="RegexOptions.NonBacktracking"/>, which does not
+    /// support <c>\G</c>, throws <see cref="NotSupportedException"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="regexOptions"/> includes <see cref="RegexOptions.RightToLeft"/>.</exception>
     public static Pattern New(string pattern, uint tokenId, RegexOptions regexOptions) =>
-        new(pattern, tokenId, regexOptions);
+        (regexOptions & RegexOptions.RightToLeft) != 0
+            ? throw new ArgumentException(RightToLeftMessage, nameof(regexOptions))
+            : new(pattern, tokenId, regexOptions);
 
     /// <summary>
     /// Creates a new pattern.
@@ -48,11 +55,18 @@ public sealed class Pattern
     /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="NoMatch"/>.</param>
     /// <returns>The new <see cref="Pattern"/>.</returns>
     /// <remarks>
-    /// Only a match that starts at the lexer's current offset counts. Start the regex with <c>\G</c> so the
-    /// engine stops there; without it, every failed match scans the rest of the source.
+    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>\G</c> stops
+    /// looking at that offset; one without it is still correct, but every failed match scans the rest of the
+    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>\G</c>.
     /// </remarks>
+    /// <exception cref="ArgumentException">The regex uses <see cref="RegexOptions.RightToLeft"/>.</exception>
     public static Pattern New(Regex regex, uint tokenId) =>
-        new(regex, tokenId);
+        regex is { RightToLeft: true }
+            ? throw new ArgumentException(RightToLeftMessage, nameof(regex))
+            : new(regex, tokenId);
+
+    private const string RightToLeftMessage =
+        "RightToLeft is not supported: the lexer matches forward from its current offset.";
 
     internal const RegexOptions DefaultRegexOptions =
         RegexOptions.ExplicitCapture |

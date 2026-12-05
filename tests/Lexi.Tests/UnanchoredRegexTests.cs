@@ -5,16 +5,25 @@ namespace Lexi.Tests;
 
 // Pins #73: a user-supplied Regex without \G must not match ahead of the current offset.
 [ExcludeFromCodeCoverage]
-public sealed class UnanchoredRegexTests
+public sealed partial class UnanchoredRegexTests
 {
     private const uint Word = 1;
     private const uint Space = 2;
     private const uint Number = 3;
 
+    [GeneratedRegex("[a-z]+")]
+    private static partial Regex UnanchoredWord();
+
+    [GeneratedRegex(" ")]
+    private static partial Regex UnanchoredSpace();
+
+    [GeneratedRegex("[a-z]+", RegexOptions.RightToLeft)]
+    private static partial Regex RightToLeftWord();
+
     [Fact]
     public void Match_UnanchoredRegex_DoesNotMatchAheadOfOffset()
     {
-        var lexer = new Lexer([Pattern.New(new Regex("[a-z]+"), Word)], []);
+        var lexer = new Lexer([Pattern.New(UnanchoredWord(), Word)], []);
 
         var match = lexer.NextMatch("123abc");
 
@@ -29,7 +38,7 @@ public sealed class UnanchoredRegexTests
         var lexer = new Lexer(
             [
                 Pattern.New(@"\d+", Number),
-                Pattern.New(new Regex("[a-z]+"), Word),
+                Pattern.New(UnanchoredWord(), Word),
             ],
             []);
 
@@ -46,11 +55,21 @@ public sealed class UnanchoredRegexTests
         var lexer = VocabularyBuilder
             .Create()
             .Match("[a-z]+", Word)
-            .Ignore(new Regex(" "), Space)
+            .Ignore(UnanchoredSpace(), Space)
             .Build();
 
         var match = lexer.NextMatch("ab cd");
 
         Assert.Equal("ab", match.Source.ReadSymbol(in match.Symbol).ToString());
     }
+
+    [Fact]
+    public void New_RightToLeftRegex_Throws() =>
+        Assert.Throws<ArgumentException>(
+            () => Pattern.New(RightToLeftWord(), Word));
+
+    [Fact]
+    public void New_RightToLeftOption_Throws() =>
+        Assert.Throws<ArgumentException>(
+            () => Pattern.New("[a-z]+", Word, RegexOptions.RightToLeft));
 }
