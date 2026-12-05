@@ -50,6 +50,14 @@ public sealed class MathExpressionTests(Parser parser)
     }
 
     [Fact]
+    public void Negation_Children_YieldsOperand()
+    {
+        var operand = new Number(NumericTypes.Integer, 1);
+
+        Assert.Equal([operand], new Negation(operand).Children());
+    }
+
+    [Fact]
     public void Group_Evaluate_DelegatesToInner()
     {
         var group = new Group(new Number(NumericTypes.Integer, 42));

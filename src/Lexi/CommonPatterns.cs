@@ -30,6 +30,11 @@ public static partial class CommonPatterns
     /// <summary>
     /// Matches an integer literal: an optional leading minus sign followed by one or more decimal digits.
     /// </summary>
+    /// <remarks>
+    /// The leading minus makes this pattern a poor fit where minus is also an operator: in <c>1-2</c> it matches
+    /// <c>-2</c>, so the lexer yields two numbers and no operator. Such grammars should match unsigned digits and
+    /// parse unary minus.
+    /// </remarks>
     /// <returns>The <see cref="Regex"/>.</returns>
     [GeneratedRegex(@"\G\-?\d+", PatternOptions)]
     public static partial Regex IntegerLiteral();
@@ -37,6 +42,11 @@ public static partial class CommonPatterns
     /// <summary>
     /// Matches a floating-point literal: an optional minus sign, one or more digits, a decimal point, and one or more fractional digits.
     /// </summary>
+    /// <remarks>
+    /// The leading minus makes this pattern a poor fit where minus is also an operator: in <c>1-2</c> it matches
+    /// <c>-2</c>, so the lexer yields two numbers and no operator. Such grammars should match unsigned digits and
+    /// parse unary minus.
+    /// </remarks>
     /// <returns>The <see cref="Regex"/>.</returns>
     [GeneratedRegex(@"\G\-?\d+\.\d+", PatternOptions)]
     public static partial Regex FloatingPointLiteral();
@@ -44,6 +54,11 @@ public static partial class CommonPatterns
     /// <summary>
     /// Matches a number in scientific notation: an optional minus sign, an integer part, an optional fractional part, an <c>e</c> or <c>E</c>, an optional exponent sign (<c>+</c> or <c>-</c>), and one or more exponent digits.
     /// </summary>
+    /// <remarks>
+    /// The leading minus makes this pattern a poor fit where minus is also an operator: in <c>1-2</c> it matches
+    /// <c>-2</c>, so the lexer yields two numbers and no operator. Such grammars should match unsigned digits and
+    /// parse unary minus.
+    /// </remarks>
     /// <returns>The <see cref="Regex"/>.</returns>
     [GeneratedRegex(@"\G\-?\d+(?:\.\d+)?[eE][+\-]?\d+", PatternOptions)]
     public static partial Regex ScientificNotationLiteral();

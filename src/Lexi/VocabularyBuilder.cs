@@ -63,6 +63,12 @@ public sealed class VocabularyBuilder
     /// <param name="regex">The <see cref="Regex"/> to add to the match list.</param>
     /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="Pattern.NoMatch"/>.</param>
     /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
+    /// <remarks>
+    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>\G</c> stops
+    /// looking at that offset; one without it is still correct, but every failed match scans the rest of the
+    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>\G</c>.
+    /// </remarks>
+    /// <exception cref="ArgumentException">The regex uses <see cref="RegexOptions.RightToLeft"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Match(
         Regex regex,
@@ -105,6 +111,12 @@ public sealed class VocabularyBuilder
     /// <param name="regex">The <see cref="Regex"/> to add to the ignore list.</param>
     /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="Pattern.NoMatch"/>.</param>
     /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
+    /// <remarks>
+    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>\G</c> stops
+    /// looking at that offset; one without it is still correct, but every failed match scans the rest of the
+    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>\G</c>.
+    /// </remarks>
+    /// <exception cref="ArgumentException">The regex uses <see cref="RegexOptions.RightToLeft"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(
         Regex regex,

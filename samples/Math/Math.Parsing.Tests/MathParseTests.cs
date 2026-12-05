@@ -10,7 +10,6 @@ public sealed class MathParseTests(Parser parser)
     private readonly Parser parser = parser ?? throw new ArgumentNullException(nameof(parser));
 
     [Theory]
-    [InlineData(" ")]
     [InlineData("x")]
     public void Parse_Throws_UnexpectedTokenException(string source)
     {
@@ -20,6 +19,7 @@ public sealed class MathParseTests(Parser parser)
 
     [Theory]
     [InlineData("")]
+    [InlineData(" ")]
     public void Parse_Throws_UnexpectedEndOfSourceException(string source)
     {
         var ex = Assert.Throws<UnexpectedEndOfSourceException>(() => parser.Parse(source));
