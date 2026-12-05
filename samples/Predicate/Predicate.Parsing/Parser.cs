@@ -20,7 +20,7 @@ namespace Predicate.Parsing;
 //             | "true" | "false" | "null" ;
 // count       = integer ;  (* non-negative *)
 //
-// identifier  = ? CommonPatterns.Identifier ? ;
+// identifier  = ? CommonPatterns.Identifier ? ;  (* except the keywords above, in any case *)
 // integer     = ? CommonPatterns.IntegerLiteral ? ;
 // float       = ? CommonPatterns.FloatingPointLiteral ? ;
 // scientific  = ? CommonPatterns.ScientificNotationLiteral ? ;

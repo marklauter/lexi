@@ -11,10 +11,13 @@ public static class ServiceCollectionExtensions
     {
         var builder = VocabularyBuilder
             .Create(RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)
-            .Regex(nameof(TokenIds.FROM), TokenIds.FROM)
-            .Regex(nameof(TokenIds.WHERE), TokenIds.WHERE)
-            .Regex(nameof(TokenIds.SKIP), TokenIds.SKIP)
-            .Regex(nameof(TokenIds.TAKE), TokenIds.TAKE)
+            // Every keyword and operator word is registered before Identifier: it ties with the identifier pattern
+            // on length, and the lexer breaks length ties by lowest pattern index, so the keyword must come first
+            // to win. Without this, "and", "true", "null" and the rest lex as identifiers.
+            .Literal("from", TokenIds.FROM)
+            .Literal("where", TokenIds.WHERE)
+            .Literal("skip", TokenIds.SKIP)
+            .Literal("take", TokenIds.TAKE)
             .Literal("contains", TokenIds.CONTAINS)
             .Literal("startswith", TokenIds.STARTS_WITH)
             .Literal("sw", TokenIds.STARTS_WITH)
@@ -24,12 +27,9 @@ public static class ServiceCollectionExtensions
             .Literal("&&", TokenIds.LOGICAL_AND)
             .Literal("or", TokenIds.LOGICAL_OR)
             .Literal("||", TokenIds.LOGICAL_OR)
-            // Keyword literals are registered before Identifier: they tie with the identifier pattern on length,
-            // and the lexer breaks length ties by lowest pattern index, so a keyword literal must come first to
-            // win. Without this, "true"/"false"/"null" lex as identifiers and never reach their literal arms.
-            .Regex("null|NULL", TokenIds.NULL_LITERAL)
-            .Regex(nameof(TokenIds.TRUE), TokenIds.TRUE)
-            .Regex(nameof(TokenIds.FALSE), TokenIds.FALSE)
+            .Literal("null", TokenIds.NULL_LITERAL)
+            .Literal("true", TokenIds.TRUE)
+            .Literal("false", TokenIds.FALSE)
             .Regex(CommonPatterns.Identifier(), TokenIds.IDENTIFIER)
             .Regex(CommonPatterns.IntegerLiteral(), TokenIds.INTEGER_LITERAL)
             .Regex(CommonPatterns.FloatingPointLiteral(), TokenIds.FLOATING_POINT_LITERAL)

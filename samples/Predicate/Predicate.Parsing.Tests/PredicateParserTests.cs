@@ -185,4 +185,15 @@ public sealed class PredicateParserTests(Parser parser)
     [Fact]
     public void Parse_CapturesFromIdentifier() =>
         Assert.Equal("Address", parser.Parse("from Address where x = 1").From.Value);
+
+    [Fact]
+    public void Parse_KeywordsAndOperatorWords_IgnoreCase()
+    {
+        var statement = parser.Parse("FROM T WHERE a = TRUE AND b SW \"x\" OR c CONTAINS \"y\" Or d = NULL SKIP 1 TAKE 2");
+
+        var or = Assert.IsType<LogicalExpression>(statement.Predicate);
+        Assert.Equal(LogicalOperators.Or, or.Operator);
+        Assert.Equal(1, statement.Skip);
+        Assert.Equal(2, statement.Take);
+    }
 }
