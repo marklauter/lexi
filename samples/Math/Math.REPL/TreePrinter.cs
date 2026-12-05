@@ -24,13 +24,13 @@ internal static class TreePrinter
         switch (expression)
         {
             case BinaryOperation operation:
-                Node(operation.Operator, ConsoleColor.Magenta, OperatorName(operation.OperatorId));
+                Node(operation.Operator, ConsoleColor.Cyan, OperatorName(operation.OperatorId));
                 Print(operation.Left, childIndent, root: false, last: false);
                 Print(operation.Right, childIndent, root: false, last: true);
                 break;
 
             case Negation negation:
-                Node("-", ConsoleColor.Magenta, nameof(Negation));
+                Node("-", ConsoleColor.Cyan, nameof(Negation));
                 Print(negation.Operand, childIndent, root: false, last: true);
                 break;
 
@@ -40,7 +40,7 @@ internal static class TreePrinter
                 break;
 
             case Number number:
-                Node(number.IsNaN() ? "NaN" : number.Value.ToString(CultureInfo.InvariantCulture), ConsoleColor.Yellow, number.Type.ToString());
+                Node(number.IsNaN() ? "NaN" : number.Value.ToString(CultureInfo.InvariantCulture), ConsoleColor.White, number.Type.ToString());
                 break;
 
             default:

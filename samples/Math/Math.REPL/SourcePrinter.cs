@@ -91,9 +91,9 @@ internal static class SourcePrinter
 
     private static ConsoleColor ColorOf(uint tokenId) => tokenId switch
     {
-        TokenIds.ADD or TokenIds.SUBTRACT or TokenIds.MULTIPLY or TokenIds.DIVIDE or TokenIds.MODULUS => ConsoleColor.Magenta,
+        TokenIds.ADD or TokenIds.SUBTRACT or TokenIds.MULTIPLY or TokenIds.DIVIDE or TokenIds.MODULUS => ConsoleColor.Cyan,
         TokenIds.OPEN_PARENTHESIS or TokenIds.CLOSE_PARENTHESIS => ConsoleColor.DarkGray,
         Pattern.NoMatch => ConsoleColor.Red,
-        _ => ConsoleColor.Yellow,
+        _ => ConsoleColor.White,
     };
 }
