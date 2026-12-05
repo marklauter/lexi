@@ -1,43 +1,78 @@
-﻿using Math.Parsing;
+﻿using Lexi;
+using Math.Parsing;
 using Math.Parsing.Exceptions;
+using Math.Parsing.Expressions;
+using Math.REPL;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.Text;
 
 using var host = Host
     .CreateDefaultBuilder(args)
     .ConfigureServices(services => services.AddParser())
     .Build();
 
+var lexer = host.Services.GetRequiredService<Lexer>();
 var parser = host.Services.GetRequiredService<Parser>();
+var showTokens = false;
 
-Console.Write("math:> ");
-var source = Console.ReadLine();
-while (!string.IsNullOrWhiteSpace(source))
+// UTF-8 in and out for box-drawing characters and non-ASCII input; restored on exit.
+var (inputEncoding, outputEncoding) = (Console.InputEncoding, Console.OutputEncoding);
+Console.InputEncoding = Encoding.UTF8;
+Console.OutputEncoding = Encoding.UTF8;
+Console.WriteLine("Enter an expression, :tokens to toggle the token list, or an empty line to quit.");
+
+try
 {
-    var color = Console.ForegroundColor;
-    try
+    while (true)
     {
-        var expression = parser.Parse(source);
-        expression.Print();
+        Console.Write(SourcePrinter.Prompt);
+        var source = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            break;
+        }
 
-        Console.WriteLine("-------------");
+        if (source.Trim().Equals(":tokens", StringComparison.OrdinalIgnoreCase))
+        {
+            showTokens = !showTokens;
+            Console.WriteLine(showTokens ? "token list on" : "token list off");
+            continue;
+        }
 
-        Console.ForegroundColor = ConsoleColor.White;
-        var result = expression.Evaluate();
-        Console.WriteLine($"result:> {result}");
-        Console.ForegroundColor = color;
+        Expression? expression = null;
+        ParseException? error = null;
+        try
+        {
+            expression = parser.Parse(source);
+        }
+        catch (ParseException exception)
+        {
+            error = exception;
+        }
+
+        var symbols = SourcePrinter.Scan(lexer, source);
+        SourcePrinter.Echo(source, symbols);
+        if (error is not null)
+        {
+            SourcePrinter.Error(source, error);
+        }
+
+        if (showTokens)
+        {
+            SourcePrinter.Tokens(source, symbols);
+        }
+
+        if (expression is not null)
+        {
+            TreePrinter.Print(expression);
+        }
+
         Console.WriteLine();
-        Console.Write("math:> ");
-        source = Console.ReadLine();
     }
-    catch (ParseException ex)
-    {
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine($"{ex.GetType().Name}, {ex.Message}");
-        Console.ForegroundColor = color;
-
-        Console.WriteLine();
-        Console.Write("math:> ");
-        source = Console.ReadLine();
-    }
+}
+finally
+{
+    Console.InputEncoding = inputEncoding;
+    Console.OutputEncoding = outputEncoding;
 }

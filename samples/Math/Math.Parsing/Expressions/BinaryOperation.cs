@@ -17,11 +17,11 @@ public sealed record BinaryOperation(
             TokenIds.MULTIPLY => left * right,
             TokenIds.DIVIDE => left / right,
             TokenIds.MODULUS => left % right,
-            _ => throw new NotSupportedException($"unexpected operator {Operator}"),
+            _ => throw new NotSupportedException($"unexpected operator {OperatorId}"),
         };
     }
 
-    private string Operator => OperatorId switch
+    public string Operator => OperatorId switch
     {
         TokenIds.ADD => "+",
         TokenIds.SUBTRACT => "-",
@@ -30,21 +30,6 @@ public sealed record BinaryOperation(
         TokenIds.MODULUS => "%",
         _ => throw new NotSupportedException($"unexpected operator {OperatorId}"),
     };
-
-    public override void Print(string indent = "")
-    {
-        var color = Console.ForegroundColor;
-        Console.ForegroundColor = ConsoleColor.Magenta;
-
-        Console.WriteLine($"{indent}{nameof(BinaryOperation)}");
-        Console.WriteLine($"{indent}Left");
-        Left.Print($"{indent}   ");
-        Console.WriteLine($"{indent}Op {Operator}");
-        Console.WriteLine($"{indent}Right");
-        Right.Print($"{indent}   ");
-
-        Console.ForegroundColor = color;
-    }
 
     public override IEnumerable<Expression> Children()
     {

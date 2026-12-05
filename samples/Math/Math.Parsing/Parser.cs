@@ -28,7 +28,7 @@ public sealed class Parser(Lexer lexer)
         var next = lexer.NextMatch(term.MatchResult);
         return next.Symbol.IsEndOfSource
             ? term.Expression
-            : throw new UnexpectedTokenException($"unexpected token '{ReadOffending(in next)}' at {next.Symbol.Offset}. expected operator or end of source.");
+            : throw Unexpected(in next, "operator or end of source");
     }
 
     private ParseResult ParseTerm(Source script)
@@ -117,8 +117,8 @@ public sealed class Parser(Lexer lexer)
 
     private static ParseException Unexpected(ref readonly MatchResult matchResult, string expected) =>
         matchResult.Symbol.IsEndOfSource
-            ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.")
-            : new UnexpectedTokenException($"unexpected token '{ReadOffending(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.");
+            ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset)
+            : new UnexpectedTokenException($"unexpected token '{ReadOffending(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset);
 
     private static string ReadOffending(ref readonly MatchResult matchResult) =>
         matchResult.Source.Span.Slice(matchResult.Symbol.Offset, matchResult.Symbol.Length).ToString();
@@ -151,7 +151,7 @@ public sealed class Parser(Lexer lexer)
         var number = double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
         return double.IsFinite(number)
             ? number
-            : throw new ParseException($"numeric literal '{value}' at {offset} is out of range.");
+            : throw new ParseException($"numeric literal '{value}' at {offset} is out of range.", offset);
     }
 
     // The literal is unsigned, so parse its magnitude as long: -2147483648 is in range, 2147483648 is not.
@@ -159,5 +159,5 @@ public sealed class Parser(Lexer lexer)
         long.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var magnitude)
             && (negative ? -magnitude : magnitude) is var value and >= int.MinValue and <= int.MaxValue
             ? (int)value
-            : throw new ParseException($"integer literal '{(negative ? "-" : string.Empty)}{digits}' at {offset} is out of range.");
+            : throw new ParseException($"integer literal '{(negative ? "-" : string.Empty)}{digits}' at {offset} is out of range.", offset);
 }
