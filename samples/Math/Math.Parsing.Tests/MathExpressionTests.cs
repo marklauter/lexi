@@ -1,4 +1,4 @@
-using Math.Parsing.Expressions;
+﻿using Math.Parsing.Expressions;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Math.Parsing.Tests;
@@ -47,6 +47,14 @@ public sealed class MathExpressionTests(Parser parser)
         var group = new Group(inner);
 
         Assert.Equal([inner], group.Children());
+    }
+
+    [Fact]
+    public void Negation_Children_YieldsOperand()
+    {
+        var operand = new Number(NumericTypes.Integer, 1);
+
+        Assert.Equal([operand], new Negation(operand).Children());
     }
 
     [Fact]

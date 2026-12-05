@@ -1,4 +1,4 @@
-using Math.Parsing.Expressions;
+﻿using Math.Parsing.Expressions;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Math.Parsing.Tests;
@@ -54,6 +54,17 @@ public sealed class MathPrintTests
 
         Assert.Contains(nameof(Group), output, StringComparison.Ordinal);
         Assert.Contains("Integer", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Negation_Print_WritesNegationAndOperand()
+    {
+        var negation = new Negation(new Number(NumericTypes.Integer, 7));
+
+        var output = Capture(() => negation.Print());
+
+        Assert.Contains(nameof(Negation), output, StringComparison.Ordinal);
+        Assert.Contains("Integer: 7", output, StringComparison.Ordinal);
     }
 
     [Theory]

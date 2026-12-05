@@ -224,6 +224,14 @@ public sealed class Parser(Lexer lexer)
             : throw new UnexpectedTokenException($"unexpected token '{value}' at offset {matchResult.Source.Offset}. expected {nameof(TokenIds.IDENTIFIER)}.");
     }
 
+    private static int ParseInt32(ref readonly MatchResult matchResult)
+    {
+        var value = matchResult.Source.ReadSymbol(in matchResult.Symbol);
+        return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer)
+            ? integer
+            : throw new ParseException($"integer literal '{value}' at offset {matchResult.Symbol.Offset} is out of range.");
+    }
+
     [SuppressMessage("Style", "IDE0072:Add missing cases", Justification = "switch is complete")]
     private static Expression ParseLiteral(
         ref readonly MatchResult matchResult)
@@ -232,10 +240,7 @@ public sealed class Parser(Lexer lexer)
 
         return matchResult.Symbol.TokenId switch
         {
-            TokenIds.INTEGER_LITERAL => NumericLiteral.FromInt32(int.Parse(
-                matchResult.Source.ReadSymbol(in matchResult.Symbol),
-                NumberStyles.Integer,
-                CultureInfo.InvariantCulture)),
+            TokenIds.INTEGER_LITERAL => NumericLiteral.FromInt32(ParseInt32(in matchResult)),
             TokenIds.FLOATING_POINT_LITERAL => NumericLiteral.FromDouble(double.Parse(
                 matchResult.Source.ReadSymbol(in matchResult.Symbol),
                 NumberStyles.Float | NumberStyles.AllowDecimalPoint,
@@ -264,10 +269,7 @@ public sealed class Parser(Lexer lexer)
 
         return matchResult.Symbol.TokenId switch
         {
-            TokenIds.INTEGER_LITERAL => NumericLiteral.FromInt32(int.Parse(
-                matchResult.Source.ReadSymbol(in matchResult.Symbol),
-                NumberStyles.Integer,
-                CultureInfo.InvariantCulture)),
+            TokenIds.INTEGER_LITERAL => NumericLiteral.FromInt32(ParseInt32(in matchResult)),
             TokenIds.FLOATING_POINT_LITERAL => NumericLiteral.FromDouble(double.Parse(
                 matchResult.Source.ReadSymbol(in matchResult.Symbol),
                 NumberStyles.Float | NumberStyles.AllowDecimalPoint,
