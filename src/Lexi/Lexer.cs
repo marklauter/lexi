@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace Lexi;
 
@@ -19,7 +18,6 @@ public sealed class Lexer(
 
     /// <summary>Returns the first match in <paramref name="source"/>.</summary>
     /// <param name="source">The source text.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public MatchResult NextMatch(string source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -29,7 +27,6 @@ public sealed class Lexer(
 
     /// <summary>Returns the match after <paramref name="matchResult"/>.</summary>
     /// <param name="matchResult">The previous result.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public MatchResult NextMatch(MatchResult matchResult) => NextMatch(matchResult.Source);
 
     /// <summary>Returns the match at the source offset, after skipping ignored text.</summary>

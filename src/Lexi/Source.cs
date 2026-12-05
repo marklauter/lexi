@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 
 namespace Lexi;
 
@@ -12,7 +11,6 @@ public readonly ref struct Source
     /// <summary>Initializes the source at <paramref name="offset"/>.</summary>
     /// <param name="text">The text.</param>
     /// <param name="offset">The offset; a negative value clamps to zero.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Source(ReadOnlySpan<char> text, int offset)
     {
         this.text = text;
@@ -21,7 +19,6 @@ public readonly ref struct Source
 
     /// <summary>Initializes the source at offset zero.</summary>
     /// <param name="text">The text.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Source(ReadOnlySpan<char> text)
         : this(text, 0)
     {
@@ -30,7 +27,6 @@ public readonly ref struct Source
     /// <summary>Initializes the source at <paramref name="offset"/>.</summary>
     /// <param name="text">The text.</param>
     /// <param name="offset">The offset; a negative value clamps to zero.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Source(string text, int offset)
         : this((text ?? throw new ArgumentNullException(nameof(text))).AsSpan(), offset)
     {
@@ -38,7 +34,6 @@ public readonly ref struct Source
 
     /// <summary>Initializes the source at offset zero.</summary>
     /// <param name="text">The text.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Source(string text)
         : this(text, 0)
     {
@@ -54,7 +49,6 @@ public readonly ref struct Source
     public bool IsEndOfSource => Offset >= text.Length;
 
     /// <summary>The text from the offset on.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string Remaining() => text[Math.Min(Offset, text.Length)..].ToString();
 
     /// <summary>
@@ -62,7 +56,6 @@ public readonly ref struct Source
     /// <see cref="Pattern.NoMatch"/>.
     /// </summary>
     /// <param name="symbol">The symbol.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ReadOnlySpan<char> ReadSymbol(ref readonly Symbol symbol) => symbol.IsEndOfSource
         ? "EOF"
         : !symbol.IsMatch
@@ -72,11 +65,9 @@ public readonly ref struct Source
             : text.Slice(symbol.Offset, symbol.Length);
 
     /// <summary>The full source text.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override string ToString() => text.ToString();
 
     /// <summary>Creates a <see cref="Source"/> at offset zero.</summary>
     /// <param name="source">The text.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Source FromString(string source) => new(source);
 }

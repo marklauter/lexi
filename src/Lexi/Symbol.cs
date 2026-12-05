@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 
 namespace Lexi;
 
@@ -11,7 +10,6 @@ public readonly record struct Symbol
     /// <param name="offset">The offset in the source.</param>
     /// <param name="length">The length.</param>
     /// <param name="tokenId">The token id.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Symbol(
         int offset,
         int length,
@@ -43,6 +41,5 @@ public readonly record struct Symbol
 
     /// <summary>True if <paramref name="tokenId"/> equals <see cref="TokenId"/>.</summary>
     /// <param name="tokenId">The token id.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Is(uint tokenId) => TokenId == tokenId;
 }

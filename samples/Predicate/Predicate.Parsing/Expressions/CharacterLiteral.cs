@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-
+﻿
 namespace Predicate.Parsing.Expressions;
 
 public sealed record CharacterLiteral(
@@ -8,7 +7,6 @@ public sealed record CharacterLiteral(
 {
     public string Value { get; } = Value ?? throw new ArgumentNullException(nameof(Value));
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static CharacterLiteral FromString(string value)
     {
         ArgumentNullException.ThrowIfNull(value);

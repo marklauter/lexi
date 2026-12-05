@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace Lexi;
 
@@ -17,7 +16,6 @@ public sealed class VocabularyBuilder
     private readonly RegexOptions regexOptions;
     private readonly TimeSpan matchTimeout;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private VocabularyBuilder(RegexOptions regexOptions, TimeSpan matchTimeout)
     {
         this.regexOptions = regexOptions;
@@ -27,14 +25,12 @@ public sealed class VocabularyBuilder
     /// <summary>
     /// Creates a <see cref="VocabularyBuilder"/> with the default options.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static VocabularyBuilder Create() => new(RegexOptions.None, Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Creates a <see cref="VocabularyBuilder"/> whose string patterns add <paramref name="regexOptions"/> to the default options.
     /// </summary>
     /// <param name="regexOptions">Added to the default options.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static VocabularyBuilder Create(RegexOptions regexOptions) => new(regexOptions, Regex.InfiniteMatchTimeout);
 
     /// <inheritdoc cref="Create(RegexOptions)"/>
@@ -52,7 +48,6 @@ public sealed class VocabularyBuilder
     /// <summary>
     /// Creates a <see cref="Lexer"/> from the patterns added so far.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Lexer Build() => new([.. matchPatterns], [.. ignorePatterns]);
 
     /// <summary>
@@ -60,7 +55,6 @@ public sealed class VocabularyBuilder
     /// </summary>
     /// <param name="pattern">The regular expression.</param>
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Match(
         string pattern,
         uint tokenId)
@@ -76,7 +70,6 @@ public sealed class VocabularyBuilder
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
     /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
     /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Match(
         Regex regex,
         uint tokenId)
@@ -89,7 +82,6 @@ public sealed class VocabularyBuilder
     /// Adds a set of patterns to the match list.
     /// </summary>
     /// <param name="patterns">The patterns.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Match(Pattern[] patterns)
     {
         matchPatterns.AddRange(patterns);
@@ -102,7 +94,6 @@ public sealed class VocabularyBuilder
     /// <param name="pattern">The regular expression.</param>
     /// <param name="tokenId">Unused.</param>
     [Obsolete("Ignored patterns never surface a token, so the token id is unused. Call Ignore without it.")]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(
         string pattern,
         uint tokenId)
@@ -119,7 +110,6 @@ public sealed class VocabularyBuilder
     /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
     /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
     [Obsolete("Ignored patterns never surface a token, so the token id is unused. Call Ignore without it.")]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(
         Regex regex,
         uint tokenId)
@@ -132,7 +122,6 @@ public sealed class VocabularyBuilder
     /// Adds a regular expression to the ignore list.
     /// </summary>
     /// <param name="pattern">The regular expression.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(string pattern)
     {
         ignorePatterns.Add(Pattern.New(pattern, IgnoredTokenId, regexOptions, matchTimeout));
@@ -145,7 +134,6 @@ public sealed class VocabularyBuilder
     /// <param name="regex">The regex.</param>
     /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
     /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(Regex regex)
     {
         ignorePatterns.Add(Pattern.New(regex, IgnoredTokenId));
@@ -156,7 +144,6 @@ public sealed class VocabularyBuilder
     /// Adds a set of patterns to the ignore list.
     /// </summary>
     /// <param name="patterns">The patterns.</param>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(Pattern[] patterns)
     {
         ignorePatterns.AddRange(patterns);
