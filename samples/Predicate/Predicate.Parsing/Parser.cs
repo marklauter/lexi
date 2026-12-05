@@ -174,8 +174,14 @@ public sealed class Parser(Lexer lexer)
             : throw new ParseException($"integer literal '{value}' at {matchResult.Symbol.Offset} is out of range.");
     }
 
-    private static double ParseDouble(ref readonly MatchResult matchResult) =>
-        double.Parse(matchResult.Source.ReadSymbol(in matchResult.Symbol), NumberStyles.Float, CultureInfo.InvariantCulture);
+    private static double ParseDouble(ref readonly MatchResult matchResult)
+    {
+        var value = matchResult.Source.ReadSymbol(in matchResult.Symbol);
+        var number = double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
+        return double.IsFinite(number)
+            ? number
+            : throw new ParseException($"numeric literal '{value}' at {matchResult.Symbol.Offset} is out of range.");
+    }
 
     private static void Expect(ref readonly MatchResult matchResult, uint tokenId, string expected)
     {
@@ -190,6 +196,7 @@ public sealed class Parser(Lexer lexer)
             ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.")
             : new UnexpectedTokenException($"unexpected token '{Read(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.");
 
+    // The symbol's own text: a NoMatch symbol spans the one offending character.
     private static string Read(ref readonly MatchResult matchResult) =>
-        matchResult.Source.ReadSymbol(in matchResult.Symbol).ToString();
+        matchResult.Source.Span.Slice(matchResult.Symbol.Offset, matchResult.Symbol.Length).ToString();
 }

@@ -121,7 +121,7 @@ public sealed class Parser(Lexer lexer)
             : new UnexpectedTokenException($"unexpected token '{ReadOffending(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.");
 
     private static string ReadOffending(ref readonly MatchResult matchResult) =>
-        matchResult.Source.ReadSymbol(in matchResult.Symbol).ToString();
+        matchResult.Source.Span.Slice(matchResult.Symbol.Offset, matchResult.Symbol.Length).ToString();
 
     [SuppressMessage("Style", "IDE0072:Add missing cases", Justification = "switch is complete")]
     private static Number ParseNumber(ref readonly MatchResult matchResult, bool negative)
@@ -138,12 +138,20 @@ public sealed class Parser(Lexer lexer)
                 ParseInteger(value, negative, matchResult.Symbol.Offset)),
             TokenIds.FLOATING_POINT_LITERAL => new Number(
                 NumericTypes.FloatingPoint,
-                sign * double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture)),
+                sign * ParseDouble(value, matchResult.Symbol.Offset)),
             TokenIds.SCIENTIFIC_NOTATION_LITERAL => new Number(
                 NumericTypes.ScientificNotation,
-                sign * double.Parse(value, NumberStyles.Number | NumberStyles.AllowExponent, CultureInfo.InvariantCulture)),
+                sign * ParseDouble(value, matchResult.Symbol.Offset)),
             _ => new Number(NumericTypes.NotANumber, 0)
         };
+    }
+
+    private static double ParseDouble(ReadOnlySpan<char> value, int offset)
+    {
+        var number = double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
+        return double.IsFinite(number)
+            ? number
+            : throw new ParseException($"numeric literal '{value}' at {offset} is out of range.");
     }
 
     // The literal is unsigned, so parse its magnitude as long: -2147483648 is in range, 2147483648 is not.
