@@ -10,15 +10,4 @@ public sealed record Negation(
     {
         yield return Operand;
     }
-
-    public override void Print(string indent = "")
-    {
-        var color = Console.ForegroundColor;
-        Console.ForegroundColor = ConsoleColor.Magenta;
-
-        Console.WriteLine($"{indent}{nameof(Negation)}");
-        Operand.Print($"{indent}   ");
-
-        Console.ForegroundColor = color;
-    }
 }

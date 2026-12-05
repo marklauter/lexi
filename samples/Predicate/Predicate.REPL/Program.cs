@@ -20,6 +20,7 @@ var showTokens = false;
 var (inputEncoding, outputEncoding) = (Console.InputEncoding, Console.OutputEncoding);
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
+Console.CancelKeyPress += (_, _) => (Console.InputEncoding, Console.OutputEncoding) = (inputEncoding, outputEncoding);
 Console.WriteLine("Enter a query, :tokens to toggle the token list, or an empty line to quit.");
 
 try

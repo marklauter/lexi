@@ -28,7 +28,7 @@ public sealed class Parser(Lexer lexer)
         var next = lexer.NextMatch(term.MatchResult);
         return next.Symbol.IsEndOfSource
             ? term.Expression
-            : throw new UnexpectedTokenException($"unexpected token '{ReadOffending(in next)}' at {next.Symbol.Offset}. expected operator or end of source.");
+            : throw Unexpected(in next, "operator or end of source");
     }
 
     private ParseResult ParseTerm(Source script)
@@ -117,11 +117,19 @@ public sealed class Parser(Lexer lexer)
 
     private static ParseException Unexpected(ref readonly MatchResult matchResult, string expected) =>
         matchResult.Symbol.IsEndOfSource
-            ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.")
-            : new UnexpectedTokenException($"unexpected token '{ReadOffending(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.");
+            ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset)
+            : new UnexpectedTokenException($"unexpected token '{ReadOffending(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset);
 
-    private static string ReadOffending(ref readonly MatchResult matchResult) =>
-        matchResult.Source.Span.Slice(matchResult.Symbol.Offset, matchResult.Symbol.Length).ToString();
+    private static string ReadOffending(ref readonly MatchResult matchResult)
+    {
+        // A NoMatch symbol covers one UTF-16 unit; widen it to a whole surrogate pair.
+        var span = matchResult.Source.Span;
+        var offset = matchResult.Symbol.Offset;
+        var length = !matchResult.Symbol.IsMatch && offset + 1 < span.Length && char.IsSurrogatePair(span[offset], span[offset + 1])
+            ? 2
+            : matchResult.Symbol.Length;
+        return span.Slice(offset, length).ToString();
+    }
 
     [SuppressMessage("Style", "IDE0072:Add missing cases", Justification = "switch is complete")]
     private static Number ParseNumber(ref readonly MatchResult matchResult, bool negative)
@@ -151,7 +159,7 @@ public sealed class Parser(Lexer lexer)
         var number = double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
         return double.IsFinite(number)
             ? number
-            : throw new ParseException($"numeric literal '{value}' at {offset} is out of range.");
+            : throw new ParseException($"numeric literal '{value}' at {offset} is out of range.", offset);
     }
 
     // The literal is unsigned, so parse its magnitude as long: -2147483648 is in range, 2147483648 is not.
@@ -159,5 +167,5 @@ public sealed class Parser(Lexer lexer)
         long.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var magnitude)
             && (negative ? -magnitude : magnitude) is var value and >= int.MinValue and <= int.MaxValue
             ? (int)value
-            : throw new ParseException($"integer literal '{(negative ? "-" : string.Empty)}{digits}' at {offset} is out of range.");
+            : throw new ParseException($"integer literal '{(negative ? "-" : string.Empty)}{digits}' at {offset} is out of range.", offset);
 }

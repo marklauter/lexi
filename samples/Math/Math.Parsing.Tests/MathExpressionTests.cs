@@ -19,6 +19,19 @@ public sealed class MathExpressionTests(Parser parser)
         Assert.Equal(expected, expression.Evaluate());
     }
 
+    [Theory]
+    [InlineData(TokenIds.ADD, "+")]
+    [InlineData(TokenIds.SUBTRACT, "-")]
+    [InlineData(TokenIds.MULTIPLY, "*")]
+    [InlineData(TokenIds.DIVIDE, "/")]
+    [InlineData(TokenIds.MODULUS, "%")]
+    public void BinaryOperation_Operator_IsTheGlyph(uint operatorId, string glyph) =>
+        Assert.Equal(glyph, new BinaryOperation(new Number(NumericTypes.Integer, 1), new Number(NumericTypes.Integer, 2), operatorId).Operator);
+
+    [Fact]
+    public void BinaryOperation_Operator_UnknownOperator_IsQuestionMark() =>
+        Assert.Equal("?", new BinaryOperation(new Number(NumericTypes.Integer, 1), new Number(NumericTypes.Integer, 2), uint.MaxValue).Operator);
+
     [Fact]
     public void BinaryOperation_Evaluate_UnknownOperator_Throws()
     {
