@@ -3,12 +3,10 @@ using System.Runtime.CompilerServices;
 namespace Lexi;
 
 /// <summary>
-/// Scans source text into tokens using a set of match patterns while skipping a set of ignore patterns.
-/// Each call to <see cref="NextMatch(Source)"/> returns one <see cref="MatchResult"/>; feed its
-/// <see cref="MatchResult.Source"/> back in to read the next token.
+/// Lexes source into symbols. Each <see cref="NextMatch(Source)"/> returns a <see cref="MatchResult"/>; pass it back for the next.
 /// </summary>
-/// <param name="matchPatterns">The <see cref="Pattern"/> set the lexer matches into tokens.</param>
-/// <param name="ignorePatterns">The <see cref="Pattern"/> set the lexer skips between tokens.</param>
+/// <param name="matchPatterns">Patterns that produce tokens.</param>
+/// <param name="ignorePatterns">Patterns skipped between tokens.</param>
 public sealed class Lexer(
     Pattern[] matchPatterns,
     Pattern[] ignorePatterns)
@@ -19,11 +17,8 @@ public sealed class Lexer(
     private readonly Pattern[] ignorePatterns = ignorePatterns
         ?? throw new ArgumentNullException(nameof(ignorePatterns));
 
-    /// <summary>
-    /// Returns the first match from the source text, starting at offset zero.
-    /// </summary>
-    /// <param name="source"><see cref="string"/></param>
-    /// <returns><see cref="MatchResult"/></returns>
+    /// <summary>Returns the first match in <paramref name="source"/>.</summary>
+    /// <param name="source">The source text.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public MatchResult NextMatch(string source)
     {
@@ -32,24 +27,17 @@ public sealed class Lexer(
         return NextMatch(new Source(source));
     }
 
-    /// <summary>
-    /// Returns the next match from the source of the previous match.
-    /// </summary>
-    /// <param name="matchResult"><see cref="MatchResult"/></param>
-    /// <returns><see cref="MatchResult"/></returns>
+    /// <summary>Returns the match after <paramref name="matchResult"/>.</summary>
+    /// <param name="matchResult">The previous result.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public MatchResult NextMatch(MatchResult matchResult) => NextMatch(matchResult.Source);
 
-    /// <summary>
-    /// Returns the next match from the source.
-    /// </summary>
-    /// <param name="source"><see cref="Source"/></param>
-    /// <returns><see cref="MatchResult"/></returns>
+    /// <summary>Returns the match at the source offset, after skipping ignored text.</summary>
+    /// <param name="source">The source.</param>
     /// <remarks>
-    /// There are three outcomes. At the end of the source, the symbol carries
-    /// <see cref="Pattern.EndOfSource"/>. On a successful match, the symbol is the longest match, with
-    /// ties broken toward the lowest pattern index. On failure, the symbol carries
-    /// <see cref="Pattern.NoMatch"/> and spans the single offending character without advancing the offset.
+    /// The longest match wins; ties go to the first registered pattern. With no match, the symbol is
+    /// <see cref="Pattern.NoMatch"/> over the offending character and the offset does not advance. At the end,
+    /// the symbol is <see cref="Pattern.EndOfSource"/>.
     /// </remarks>
     public MatchResult NextMatch(Source source)
     {

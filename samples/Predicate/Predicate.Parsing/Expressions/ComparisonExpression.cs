@@ -6,10 +6,6 @@ public sealed record ComparisonExpression(
     Expression Right)
     : BinaryExpression(Left, Right)
 {
-    /// <summary>
-    /// The comparison operator. Rejected at construction unless it names a defined
-    /// <see cref="ComparisonOperators"/> member, so ToString cannot fail.
-    /// </summary>
     public ComparisonOperators Operator { get; } = Enum.IsDefined(Operator)
         ? Operator
         : throw new ArgumentOutOfRangeException(nameof(Operator));

@@ -6,10 +6,6 @@ public sealed record LogicalExpression(
     Expression Right)
     : BinaryExpression(Left, Right)
 {
-    /// <summary>
-    /// The logical operator. Rejected at construction unless it names a defined
-    /// <see cref="LogicalOperators"/> member, so ToString cannot fail.
-    /// </summary>
     public LogicalOperators Operator { get; } = Enum.IsDefined(Operator)
         ? Operator
         : throw new ArgumentOutOfRangeException(nameof(Operator));
