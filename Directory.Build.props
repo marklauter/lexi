@@ -72,6 +72,8 @@
 		<PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="xunit.v3" />
+		<!-- Property-based fuzzing: random inputs with shrinking to a minimal failing case. -->
+		<PackageReference Include="CsCheck" />
 		<PackageReference Include="Xunit.DependencyInjection" />
 		<PackageReference Include="xunit.runner.visualstudio">
 			<PrivateAssets>all</PrivateAssets>
