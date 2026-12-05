@@ -9,7 +9,7 @@
 
 *Another weapon from the MSL Armory*
 
-A regex-based lexer for .NET. You declare a vocabulary of regex patterns, each mapped to a token id. The lexer reads the source one token at a time. The longest match wins, and a tie goes to the pattern registered first. Lexing allocates nothing.
+Lexi is a zero-allocation, regex-based lexer for .NET. You declare a vocabulary of regex patterns, each mapped to a token id. The lexer reads the source one token at a time. The longest match wins, and a tie goes to the pattern registered first.
 
 The [wiki](https://github.com/marklauter/lexi/wiki) is the full documentation: a getting-started tutorial, reference pages, two sample parsers, and upgrade guides.
 
