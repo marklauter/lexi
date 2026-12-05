@@ -9,7 +9,7 @@
 
 *Another weapon from the MSL Armory*
 
-A regex-based lexer for .NET. You declare a vocabulary of regex patterns, each mapped to a token id, and the lexer reads the source one token at a time: the longest match wins, ties go to the pattern registered first, and lexing allocates nothing.
+A regex-based lexer for .NET. You declare a vocabulary of regex patterns, each mapped to a token id. The lexer reads the source one token at a time. The longest match wins, and a tie goes to the pattern registered first. Lexing allocates nothing.
 
 The [wiki](https://github.com/marklauter/lexi/wiki) is the full documentation: a getting-started tutorial, reference pages, two sample parsers, and upgrade guides.
 
@@ -50,7 +50,8 @@ Each `NextMatch` returns a `MatchResult`: the `Symbol` read and the `Source` to 
 ## Where to go next
 
 - **New to Lexi?** Start with [Getting started](https://github.com/marklauter/lexi/wiki/Getting-Started).
-- **Building a vocabulary?** See [Vocabulary](https://github.com/marklauter/lexi/wiki/Vocabulary) for patterns, anchoring, options and match timeouts, and [Lexing](https://github.com/marklauter/lexi/wiki/Lexing) for symbols, end of source and lex errors.
+- **Building a vocabulary?** See [Vocabulary](https://github.com/marklauter/lexi/wiki/Vocabulary) for patterns, anchoring, options and match timeouts.
+- **Reading tokens?** See [Lexing](https://github.com/marklauter/lexi/wiki/Lexing) for symbols, end of source and lex errors.
 - **Want a full parser?** Walk through the [Math](https://github.com/marklauter/lexi/wiki/Sample-Math) and [Predicate](https://github.com/marklauter/lexi/wiki/Sample-Predicate) samples.
 - **Upgrading?** See [Upgrading](https://github.com/marklauter/lexi/wiki/Upgrading) for v2 to v3 and v3 to v4.
 
