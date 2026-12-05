@@ -94,6 +94,6 @@ internal static class SourcePrinter
         TokenIds.ADD or TokenIds.SUBTRACT or TokenIds.MULTIPLY or TokenIds.DIVIDE or TokenIds.MODULUS => ConsoleColor.Cyan,
         TokenIds.OPEN_PARENTHESIS or TokenIds.CLOSE_PARENTHESIS => ConsoleColor.DarkGray,
         Pattern.NoMatch => ConsoleColor.Red,
-        _ => ConsoleColor.White,
+        _ => ConsoleColor.Yellow,
     };
 }

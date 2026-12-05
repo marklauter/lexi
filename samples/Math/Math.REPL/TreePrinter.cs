@@ -40,7 +40,7 @@ internal static class TreePrinter
                 break;
 
             case Number number:
-                Node(number.IsNaN() ? "NaN" : number.Value.ToString(CultureInfo.InvariantCulture), ConsoleColor.White, number.Type.ToString());
+                Node(number.IsNaN() ? "NaN" : number.Value.ToString(CultureInfo.InvariantCulture), ConsoleColor.Yellow, number.Type.ToString());
                 break;
 
             default:
