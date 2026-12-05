@@ -5,15 +5,27 @@ using System.Globalization;
 
 namespace Predicate.Parsing;
 
-// Keywords are case-insensitive; whitespace and newlines are ignored.
+// Grammar, ISO EBNF:
 //
-// statement  ::= "from" identifier "where" or_expr [ "skip" count ] [ "take" count ]
-// or_expr    ::= and_expr { ( "or" | "||" ) and_expr }
-// and_expr   ::= comparison { ( "and" | "&&" ) comparison }
-// comparison ::= identifier operator literal | "(" or_expr ")"
-// operator   ::= "=" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "startswith" | "sw" | "endswith" | "ew" | "contains"
-// literal    ::= integer | float | scientific | string | char | "true" | "false" | "null"
-// count      ::= non-negative integer
+// (* Keywords are case-insensitive. Whitespace and line breaks are ignored. *)
+// statement   = "from" , identifier , "where" , logical_or ,
+//               [ "skip" , count ] , [ "take" , count ] ;
+// logical_or  = logical_and , { ( "or" | "||" ) , logical_and } ;
+// logical_and = comparison , { ( "and" | "&&" ) , comparison } ;
+// comparison  = identifier , operator , literal
+//             | "(" , logical_or , ")" ;
+// operator    = "=" | "==" | "!=" | "<" | "<=" | ">" | ">="
+//             | "startswith" | "sw" | "endswith" | "ew" | "contains" ;
+// literal     = integer | float | scientific | string | char
+//             | "true" | "false" | "null" ;
+// count       = integer ;  (* non-negative *)
+//
+// identifier  = ? CommonPatterns.Identifier ? ;  (* except the keywords above, in any case *)
+// integer     = ? CommonPatterns.IntegerLiteral ? ;
+// float       = ? CommonPatterns.FloatingPointLiteral ? ;
+// scientific  = ? CommonPatterns.ScientificNotationLiteral ? ;
+// string      = ? CommonPatterns.QuotedStringLiteral ? ;
+// char        = ? CommonPatterns.CharacterLiteral ? ;
 
 public sealed class Parser(Lexer lexer)
 {
