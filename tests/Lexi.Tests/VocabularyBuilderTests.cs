@@ -163,8 +163,22 @@ public sealed class VocabularyBuilderTests
         _ = Assert.Throws<RegexMatchTimeoutException>(() => lexer.NextMatch(new string('a', 40) + "!"));
     }
 
+    [Theory]
+    [InlineData(-5.0)]
+    [InlineData(0.0)]
+    [InlineData(int.MaxValue + 1.0)]
+    public void Create_WithInvalidTimeout_Throws(double milliseconds)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(
+            () => VocabularyBuilder.Create(RegexOptions.None, TimeSpan.FromMilliseconds(milliseconds)));
+        Assert.Equal("matchTimeout", exception.ParamName);
+    }
+
     [Fact]
-    public void Create_WithInvalidTimeout_ThrowsWhenAPatternIsAdded() =>
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => VocabularyBuilder.Create(RegexOptions.None, TimeSpan.FromMilliseconds(-5)).Match("a", Word));
+    public void Create_WithInfiniteTimeout_Succeeds() =>
+        Assert.NotNull(VocabularyBuilder.Create(RegexOptions.None, Regex.InfiniteMatchTimeout).Match("a", Word).Build());
+
+    [Fact]
+    public void Create_WithLongestAllowedTimeout_Succeeds() =>
+        Assert.NotNull(VocabularyBuilder.Create(RegexOptions.None, TimeSpan.FromMilliseconds(int.MaxValue - 1)).Match("a", Word).Build());
 }

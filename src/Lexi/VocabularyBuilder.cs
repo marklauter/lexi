@@ -52,11 +52,16 @@ public sealed class VocabularyBuilder
     /// <remarks>
     /// The timeout bounds a string pattern that backtracks catastrophically; when an attempt runs over it, the lexer's
     /// <c>NextMatch</c> throws <see cref="RegexMatchTimeoutException"/>. A <see cref="Regex"/> passed to Match or
-    /// Ignore keeps its own timeout. An invalid timeout throws <see cref="ArgumentOutOfRangeException"/> when the
-    /// first string pattern is added.
+    /// Ignore keeps its own timeout.
     /// </remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static VocabularyBuilder Create(RegexOptions regexOptions, TimeSpan matchTimeout) => new(regexOptions, matchTimeout);
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="matchTimeout"/> is zero, negative, or longer than <see cref="Regex"/> allows, and not <see cref="Regex.InfiniteMatchTimeout"/>.</exception>
+    public static VocabularyBuilder Create(RegexOptions regexOptions, TimeSpan matchTimeout) =>
+        matchTimeout == Regex.InfiniteMatchTimeout || matchTimeout > TimeSpan.Zero && matchTimeout <= MaxMatchTimeout
+            ? new(regexOptions, matchTimeout)
+            : throw new ArgumentOutOfRangeException(nameof(matchTimeout), matchTimeout, "The match timeout must be positive and at most about 24 days, or Regex.InfiniteMatchTimeout.");
+
+    // Regex's own upper bound for a match timeout.
+    private static readonly TimeSpan MaxMatchTimeout = TimeSpan.FromMilliseconds(int.MaxValue - 1);
 
     /// <summary>
     /// Creates a new <see cref="Lexer"/> from the match and ignore patterns collected by the builder.
@@ -169,9 +174,9 @@ public sealed class VocabularyBuilder
     /// <param name="regex">The <see cref="Regex"/> to add to the ignore list.</param>
     /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
     /// <remarks>
-    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>G</c> stops
+    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>\G</c> stops
     /// looking at that offset; one without it is still correct, but every failed match scans the rest of the
-    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>G</c>.
+    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>\G</c>.
     /// </remarks>
     /// <exception cref="ArgumentException">The regex uses <see cref="RegexOptions.RightToLeft"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
