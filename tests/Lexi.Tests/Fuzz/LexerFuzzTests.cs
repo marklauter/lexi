@@ -8,6 +8,13 @@ namespace Lexi.Tests.Fuzz;
 // documented rules (skip ignorables to a fixed point; longest match wins; ties go to the lowest pattern index;
 // a match counts only if it starts at the current offset). Vocabularies and inputs are both random, drawn from
 // small alphabets so that patterns collide often. Run longer with the CsCheck_Iter or CsCheck_Time env vars.
+// A Regex caches one runner; another test class using the same CommonPatterns singleton on another thread makes
+// EnumerateMatches allocate a fresh runner, so the zero-allocation property must not run in parallel with others.
+[CollectionDefinition(DisableParallelization = true)]
+[ExcludeFromCodeCoverage]
+public sealed class NonParallelFuzz;
+
+[Collection(typeof(NonParallelFuzz))]
 [ExcludeFromCodeCoverage]
 public sealed partial class LexerFuzzTests
 {
