@@ -1,5 +1,4 @@
-﻿
-namespace Math.Parsing.Expressions;
+﻿namespace Math.Parsing.Expressions;
 
 public sealed record Group(
     Expression Expression)

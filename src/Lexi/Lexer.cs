@@ -1,4 +1,3 @@
-
 namespace Lexi;
 
 /// <summary>

@@ -1,5 +1,4 @@
-﻿
-namespace Predicate.Parsing.Expressions;
+﻿namespace Predicate.Parsing.Expressions;
 
 public sealed record ComparisonOperator(
     ComparisonOperators Value)
