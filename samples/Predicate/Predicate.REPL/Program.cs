@@ -16,52 +16,63 @@ var lexer = host.Services.GetRequiredService<Lexer>();
 var parser = host.Services.GetRequiredService<Parser>();
 var showTokens = false;
 
+// UTF-8 in and out for box-drawing characters and non-ASCII input; restored on exit.
+var (inputEncoding, outputEncoding) = (Console.InputEncoding, Console.OutputEncoding);
+Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
 Console.WriteLine("Enter a query, :tokens to toggle the token list, or an empty line to quit.");
 
-while (true)
+try
 {
-    Console.Write(SourcePrinter.Prompt);
-    var source = Console.ReadLine();
-    if (string.IsNullOrWhiteSpace(source))
+    while (true)
     {
-        break;
-    }
+        Console.Write(SourcePrinter.Prompt);
+        var source = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            break;
+        }
 
-    if (source.Trim().Equals(":tokens", StringComparison.OrdinalIgnoreCase))
-    {
-        showTokens = !showTokens;
-        Console.WriteLine(showTokens ? "token list on" : "token list off");
-        continue;
-    }
+        if (source.Trim().Equals(":tokens", StringComparison.OrdinalIgnoreCase))
+        {
+            showTokens = !showTokens;
+            Console.WriteLine(showTokens ? "token list on" : "token list off");
+            continue;
+        }
 
-    Statement? statement = null;
-    ParseException? error = null;
-    try
-    {
-        statement = parser.Parse(source);
-    }
-    catch (ParseException exception)
-    {
-        error = exception;
-    }
+        Statement? statement = null;
+        ParseException? error = null;
+        try
+        {
+            statement = parser.Parse(source);
+        }
+        catch (ParseException exception)
+        {
+            error = exception;
+        }
 
-    var symbols = SourcePrinter.Scan(lexer, source);
-    SourcePrinter.Echo(source, symbols);
-    if (error is not null)
-    {
-        SourcePrinter.Error(source, error);
-    }
+        var symbols = SourcePrinter.Scan(lexer, source);
+        SourcePrinter.Echo(source, symbols);
+        if (error is not null)
+        {
+            SourcePrinter.Error(source, error);
+        }
 
-    if (showTokens)
-    {
-        SourcePrinter.Tokens(source, symbols);
-    }
+        if (showTokens)
+        {
+            SourcePrinter.Tokens(source, symbols);
+        }
 
-    if (statement is not null)
-    {
-        TreePrinter.Print(statement);
-    }
+        if (statement is not null)
+        {
+            TreePrinter.Print(statement);
+        }
 
-    Console.WriteLine();
+        Console.WriteLine();
+    }
+}
+finally
+{
+    Console.InputEncoding = inputEncoding;
+    Console.OutputEncoding = outputEncoding;
 }

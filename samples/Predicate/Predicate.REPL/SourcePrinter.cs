@@ -41,17 +41,25 @@ internal static class SourcePrinter
         [Pattern.NoMatch] = nameof(Pattern.NoMatch),
     };
 
-    // Every symbol up to end of source. A NoMatch symbol is kept, then lexing resumes one character on.
+    // Every symbol up to end of source. A NoMatch symbol is kept, widened to a whole surrogate pair,
+    // and lexing resumes after it.
     public static List<Symbol> Scan(Lexer lexer, string source)
     {
         var symbols = new List<Symbol>();
         var match = lexer.NextMatch(source);
         while (!match.Symbol.IsEndOfSource)
         {
-            symbols.Add(match.Symbol);
-            match = match.Symbol.IsMatch
-                ? lexer.NextMatch(match)
-                : lexer.NextMatch(new Source(source, match.Symbol.Offset + 1));
+            if (match.Symbol.IsMatch)
+            {
+                symbols.Add(match.Symbol);
+                match = lexer.NextMatch(match);
+                continue;
+            }
+
+            var offset = match.Symbol.Offset;
+            var length = char.IsSurrogatePair(source, offset) ? 2 : 1;
+            symbols.Add(new Symbol(offset, length, Pattern.NoMatch));
+            match = lexer.NextMatch(new Source(source, offset + length));
         }
 
         return symbols;
@@ -77,7 +85,8 @@ internal static class SourcePrinter
         foreach (var symbol in symbols)
         {
             Console.Write(string.Create(CultureInfo.InvariantCulture, $"{symbol.Offset,8}{symbol.Length,8}  "));
-            Ink.Write($"{Names[symbol.TokenId],-30}", ColorOf(symbol.TokenId));
+            var name = Names.GetValueOrDefault(symbol.TokenId) ?? symbol.TokenId.ToString(CultureInfo.InvariantCulture);
+            Ink.Write($"{name,-30}", ColorOf(symbol.TokenId));
             Console.Out.WriteLine(source.AsSpan(symbol.Offset, symbol.Length));
         }
     }
