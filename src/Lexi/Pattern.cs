@@ -3,23 +3,14 @@ using System.Text.RegularExpressions;
 
 namespace Lexi;
 
-/// <summary>
-/// A pattern used by the lexer to find tokens in the source.
-/// </summary>
-/// <remarks>
-/// Use <see cref="VocabularyBuilder"/> to build the lexer's vocabulary.
-/// </remarks>
+/// <summary>A regex and the token id it produces. Build a vocabulary with <see cref="VocabularyBuilder"/>.</summary>
 [DebuggerDisplay("{tokenId}, {regex}")]
 public sealed class Pattern
 {
-    /// <summary>
-    /// Reserved token id marking the end of the source. Equal to <c>1U &lt;&lt; 31</c>.
-    /// </summary>
+    /// <summary>Reserved token id for end of source.</summary>
     public const uint EndOfSource = 1U << 31;
 
-    /// <summary>
-    /// Reserved token id marking a lexer error where no pattern matched. Equal to <c>1U &lt;&lt; 30</c>.
-    /// </summary>
+    /// <summary>Reserved token id for a lexer error.</summary>
     public const uint NoMatch = 1U << 30;
 
     /// <summary>

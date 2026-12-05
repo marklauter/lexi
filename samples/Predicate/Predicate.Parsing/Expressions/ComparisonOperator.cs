@@ -6,10 +6,6 @@ public sealed record ComparisonOperator(
     ComparisonOperators Value)
     : Expression
 {
-    /// <summary>
-    /// The comparison operator. Rejected at construction unless it names a defined
-    /// <see cref="ComparisonOperators"/> member, so <see cref="ToString"/> cannot fail.
-    /// </summary>
     public ComparisonOperators Value { get; } = Enum.IsDefined(Value)
         ? Value
         : throw new ArgumentOutOfRangeException(nameof(Value));
@@ -35,8 +31,5 @@ public sealed record ComparisonOperator(
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ComparisonOperator FromComparisonOperators(ComparisonOperators value) => new(value);
 
-    /// <summary>
-    /// The canonical text form — the operator's name.
-    /// </summary>
     public override string ToString() => Value.ToString();
 }

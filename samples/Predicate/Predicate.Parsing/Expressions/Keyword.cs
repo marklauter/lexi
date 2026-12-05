@@ -6,10 +6,6 @@ public sealed record Keyword(
     Keywords Value)
     : Expression
 {
-    /// <summary>
-    /// The keyword. Rejected at construction unless it names a defined <see cref="Keywords"/> member,
-    /// so every <see cref="Keyword"/> that exists holds a valid keyword and <see cref="ToString"/> cannot fail.
-    /// </summary>
     public Keywords Value { get; } = Enum.IsDefined(Value)
         ? Value
         : throw new ArgumentOutOfRangeException(nameof(Value));
@@ -30,9 +26,6 @@ public sealed record Keyword(
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Keyword FromKeywords(Keywords value) => new(value);
 
-    /// <summary>
-    /// The canonical text form — the keyword as it appears in source.
-    /// </summary>
     public override string ToString() => Value switch
     {
         Keywords.From => "from",

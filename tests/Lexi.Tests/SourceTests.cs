@@ -59,6 +59,10 @@ public sealed class SourceTests
     }
 
     [Fact]
+    public void Remaining_OffsetPastEnd_ReturnsEmpty() =>
+        Assert.Equal(string.Empty, new Source("ab", 5).Remaining());
+
+    [Fact]
     public void Remaining_ReturnsTextAfterOffset()
     {
         var source = new Source("abcdef", 2);

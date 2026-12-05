@@ -22,8 +22,5 @@ public sealed record BooleanLiteral(
             : throw new InvalidOperationException($"value is not a bool '{value}'");
     }
 
-    /// <summary>
-    /// The canonical text form — the inverse of <see cref="FromString"/>.
-    /// </summary>
     public override string ToString() => Value.ToString();
 }

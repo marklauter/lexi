@@ -8,10 +8,6 @@ public sealed record NumericLiteral(
     double Value)
     : Expression
 {
-    /// <summary>
-    /// The numeric classification. Rejected at construction unless it names a defined
-    /// <see cref="NumericTypes"/> member, so <see cref="ToString"/> cannot fail.
-    /// </summary>
     public NumericTypes Type { get; } = Enum.IsDefined(Type)
         ? Type
         : throw new ArgumentOutOfRangeException(nameof(Type));
@@ -35,9 +31,6 @@ public sealed record NumericLiteral(
             NumericTypes.FloatingPoint,
             value);
 
-    /// <summary>
-    /// The canonical text form, rendered per <see cref="Type"/> in the invariant culture.
-    /// </summary>
     public override string ToString() => Type switch
     {
         NumericTypes.ScientificNotation or NumericTypes.FloatingPoint => Value

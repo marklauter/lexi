@@ -3,25 +3,15 @@ using System.Runtime.CompilerServices;
 
 namespace Lexi;
 
-/// <summary>
-/// The source text and current offset of the code being analyzed. A <c>readonly ref struct</c> over a
-/// <see cref="ReadOnlySpan{Char}"/>. The span lives only here, never inside a <see cref="Symbol"/>.
-/// Call <see cref="ReadSymbol"/> to extract a token's text as a span with no copy. Tokens leave the lexer
-/// as plain, collectible <see cref="Symbol"/> values.
-/// </summary>
+/// <summary>Source text and the current offset.</summary>
 [DebuggerDisplay("Offset = {Offset}")]
 public readonly ref struct Source
 {
     private readonly ReadOnlySpan<char> text;
 
-    /// <summary>
-    /// Initializes the source with the span and offset.
-    /// </summary>
-    /// <param name="text"><see cref="ReadOnlySpan{Char}"/></param>
-    /// <param name="offset"><see cref="int"/></param>
-    /// <remarks>
-    /// A negative <paramref name="offset"/> is clamped to zero.
-    /// </remarks>
+    /// <summary>Initializes the source at <paramref name="offset"/>.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="offset">The offset; a negative value clamps to zero.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Source(ReadOnlySpan<char> text, int offset)
     {
@@ -29,69 +19,49 @@ public readonly ref struct Source
         Offset = Math.Clamp(offset, 0, int.MaxValue);
     }
 
-    /// <summary>
-    /// Initializes the source with the span and zero offset.
-    /// </summary>
-    /// <param name="text"><see cref="ReadOnlySpan{Char}"/></param>
+    /// <summary>Initializes the source at offset zero.</summary>
+    /// <param name="text">The text.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Source(ReadOnlySpan<char> text)
         : this(text, 0)
     {
     }
 
-    /// <summary>
-    /// Initializes the source with the text and offset.
-    /// </summary>
-    /// <param name="text"><see cref="string"/></param>
-    /// <param name="offset"><see cref="int"/></param>
+    /// <summary>Initializes the source at <paramref name="offset"/>.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="offset">The offset; a negative value clamps to zero.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Source(string text, int offset)
         : this((text ?? throw new ArgumentNullException(nameof(text))).AsSpan(), offset)
     {
     }
 
-    /// <summary>
-    /// Initializes the source with the text and zero offset.
-    /// </summary>
-    /// <param name="text"><see cref="string"/></param>
+    /// <summary>Initializes the source at offset zero.</summary>
+    /// <param name="text">The text.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Source(string text)
         : this(text, 0)
     {
     }
 
-    /// <summary>
-    /// The offset or position in the source code.
-    /// </summary>
+    /// <summary>The current offset.</summary>
     public int Offset { get; }
 
-    /// <summary>
-    /// The underlying source span.
-    /// </summary>
+    /// <summary>The source text.</summary>
     public ReadOnlySpan<char> Span => text;
 
-    /// <summary>
-    /// Returns true if the offset is at the end of the source.
-    /// </summary>
+    /// <summary>True when the offset is at or past the end.</summary>
     public bool IsEndOfSource => Offset >= text.Length;
 
-    /// <summary>
-    /// Returns the remaining text after the offset.
-    /// </summary>
-    /// <returns><see cref="string"/></returns>
+    /// <summary>The text from the offset on.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string Remaining() => text[Offset..].ToString();
+    public string Remaining() => text[Math.Min(Offset, text.Length)..].ToString();
 
     /// <summary>
-    /// Reads the symbol's text from the source as a span. No substring is allocated for a matched token.
+    /// The symbol's text: a slice for a match, <c>"EOF"</c> at the end, or an error message for
+    /// <see cref="Pattern.NoMatch"/>.
     /// </summary>
-    /// <param name="symbol"><see cref="Symbol"/></param>
-    /// <returns><see cref="ReadOnlySpan{Char}"/></returns>
-    /// <remarks>
-    /// A matched symbol returns the source slice at its offset and length. An end-of-source symbol returns
-    /// <c>"EOF"</c>. A <see cref="Pattern.NoMatch"/> symbol returns a lexer-error string. When the offset is
-    /// within the source the string names the offending character; otherwise it reports the offset alone.
-    /// </remarks>
+    /// <param name="symbol">The symbol.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ReadOnlySpan<char> ReadSymbol(ref readonly Symbol symbol) => symbol.IsEndOfSource
         ? "EOF"
@@ -101,18 +71,12 @@ public readonly ref struct Source
                 : $"lexer error at offset: {symbol.Offset}"
             : text.Slice(symbol.Offset, symbol.Length);
 
-    /// <summary>
-    /// Returns the full source text.
-    /// </summary>
-    /// <returns><see cref="string"/></returns>
+    /// <summary>The full source text.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override string ToString() => text.ToString();
 
-    /// <summary>
-    /// Creates a source from the text with zero offset.
-    /// </summary>
-    /// <param name="source"><see cref="string"/></param>
-    /// <returns><see cref="Source"/></returns>
+    /// <summary>Creates a <see cref="Source"/> at offset zero.</summary>
+    /// <param name="source">The text.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Source FromString(string source) => new(source);
 }
