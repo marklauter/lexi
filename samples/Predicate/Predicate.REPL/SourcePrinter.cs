@@ -108,12 +108,12 @@ internal static class SourcePrinter
     private static ConsoleColor ColorOf(uint tokenId) => tokenId switch
     {
         TokenIds.FROM or TokenIds.WHERE or TokenIds.SKIP or TokenIds.TAKE => ConsoleColor.Blue,
-        TokenIds.IDENTIFIER => ConsoleColor.Cyan,
+        TokenIds.IDENTIFIER => ConsoleColor.Green,
         TokenIds.LOGICAL_AND or TokenIds.LOGICAL_OR
             or TokenIds.EQUAL or TokenIds.NOT_EQUAL
             or TokenIds.LESS_THAN or TokenIds.LESS_THAN_OR_EQUAL
             or TokenIds.GREATER_THAN or TokenIds.GREATER_THAN_OR_EQUAL
-            or TokenIds.STARTS_WITH or TokenIds.ENDS_WITH or TokenIds.CONTAINS => ConsoleColor.Magenta,
+            or TokenIds.STARTS_WITH or TokenIds.ENDS_WITH or TokenIds.CONTAINS => ConsoleColor.Cyan,
         TokenIds.OPEN_PARENTHESIS or TokenIds.CLOSE_PARENTHESIS => ConsoleColor.DarkGray,
         Pattern.NoMatch => ConsoleColor.Red,
         _ => ConsoleColor.Yellow,

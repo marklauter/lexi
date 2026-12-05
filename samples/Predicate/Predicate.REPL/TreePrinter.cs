@@ -8,7 +8,7 @@ internal static class TreePrinter
     public static void Print(Statement statement)
     {
         Ink.Write("from ", ConsoleColor.Blue);
-        Ink.WriteLine(statement.From.Value, ConsoleColor.Cyan);
+        Ink.WriteLine(statement.From.Value, ConsoleColor.Green);
         Ink.WriteLine("where", ConsoleColor.Blue);
         Print(statement.Predicate, string.Empty, last: true);
 
@@ -33,20 +33,22 @@ internal static class TreePrinter
         switch (expression)
         {
             case LogicalExpression logical:
-                Ink.WriteLine(logical.Operator == LogicalOperators.And ? "and" : "or", ConsoleColor.Magenta);
+                Ink.WriteLine(logical.Operator == LogicalOperators.And ? "and" : "or", ConsoleColor.Cyan);
                 Print(logical.Left, childIndent, last: false);
                 Print(logical.Right, childIndent, last: true);
                 break;
 
             case ParentheticalExpression group:
-                Ink.WriteLine("( )", ConsoleColor.DarkGray);
+                Ink.Write("( )", ConsoleColor.DarkGray);
+                Ink.WriteLine("  Group", ConsoleColor.DarkGray);
                 Print(group.Expression, childIndent, last: true);
                 break;
 
             case ComparisonExpression comparison:
-                Ink.Write(comparison.Left.ToString(), ConsoleColor.Cyan);
-                Ink.Write($" {Symbol(comparison.Operator)} ", ConsoleColor.Magenta);
-                Ink.WriteLine(Literal(comparison.Right), ConsoleColor.Yellow);
+                Ink.Write(comparison.Left.ToString(), ConsoleColor.Green);
+                Ink.Write($" {Symbol(comparison.Operator)} ", ConsoleColor.Cyan);
+                Ink.Write(Literal(comparison.Right), ConsoleColor.Yellow);
+                Ink.WriteLine($"  {Kind(comparison.Right)}", ConsoleColor.DarkGray);
                 break;
 
             default:
@@ -67,6 +69,16 @@ internal static class TreePrinter
         ComparisonOperators.EndsWith => "endswith",
         ComparisonOperators.Contains => "contains",
         _ => op.ToString(),
+    };
+
+    private static string Kind(Expression literal) => literal switch
+    {
+        StringLiteral => "String",
+        CharacterLiteral => "Char",
+        NumericLiteral number => number.Type.ToString(),
+        BooleanLiteral => "Boolean",
+        NullLiteral => "Null",
+        _ => literal.GetType().Name,
     };
 
     private static string Literal(Expression literal) => literal switch
