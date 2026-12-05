@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace Math.Parsing.Tests;
 
-// Property-based fuzzing of the Math parser. Run longer with the CsCheck_Iter or CsCheck_Time env vars.
+// Property-based fuzzing of the Math parser. Run longer with the CsCheck_Time env var (seconds per property).
 [ExcludeFromCodeCoverage]
 public sealed class MathFuzzTests(Parser parser)
 {

@@ -10,8 +10,10 @@ on:
   workflow_dispatch:
     inputs:
       seconds:
+        # Bounded so the slowest project (3 properties run one after another) fits inside timeout-minutes.
         description: Seconds to run each fuzz property
-        required: false
+        type: choice
+        options: [ "60", "120", "300", "600" ]
         default: "120"
 
 permissions:
