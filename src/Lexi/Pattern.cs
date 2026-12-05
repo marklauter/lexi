@@ -47,6 +47,10 @@ public sealed class Pattern
     /// <param name="regex">The <see cref="Regex"/> used to match the token.</param>
     /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="NoMatch"/>.</param>
     /// <returns>The new <see cref="Pattern"/>.</returns>
+    /// <remarks>
+    /// Only a match that starts at the lexer's current offset counts. Start the regex with <c>\G</c> so the
+    /// engine stops there; without it, every failed match scans the rest of the source.
+    /// </remarks>
     public static Pattern New(Regex regex, uint tokenId) =>
         new(regex, tokenId);
 
@@ -78,11 +82,17 @@ public sealed class Pattern
         ReadOnlySpan<char> source,
         int offset)
     {
-        // \G-anchored at startat: the first yielded match is at offset, or there is none. EnumerateMatches
-        // yields ValueMatch structs and allocates no Match object — unlike regex.Match(source, offset).
+        // A \G-anchored regex yields a match at offset or none. A caller-supplied Regex may lack \G and find a
+        // match further on; only a match that starts at offset counts. EnumerateMatches yields ValueMatch
+        // structs and allocates no Match object — unlike regex.Match(source, offset).
         foreach (var match in regex.EnumerateMatches(source, offset))
         {
-            return new(match.Index, match.Length, tokenId);
+            if (match.Index == offset)
+            {
+                return new(match.Index, match.Length, tokenId);
+            }
+
+            break;
         }
 
         return new(offset, 0, tokenId | Pattern.NoMatch);
