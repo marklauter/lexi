@@ -226,4 +226,37 @@ public sealed class VocabularyBuilderTests
     public void Match_Regex_ForwardsToRegex() =>
         Assert.Equal(Word, VocabularyBuilder.Create().Match(CommonPatterns.Identifier(), Word).Build().NextMatch("abc").Symbol.TokenId);
 #pragma warning restore CS0618
+
+    [Fact]
+    public void IgnoreLiteral_SkipsTheText()
+    {
+        var lexer = VocabularyBuilder.Create()
+            .Regex("[a-z]+", Word)
+            .IgnoreLiteral(";")
+            .IgnoreLiteral(" ")
+            .Build();
+
+        var match = lexer.NextMatch("; ;abc");
+
+        Assert.Equal(Word, match.Symbol.TokenId);
+        Assert.Equal(3, match.Symbol.Offset);
+    }
+
+    [Fact]
+    public void IgnoreLiteral_FollowsTheBuildersIgnoreCase()
+    {
+        var lexer = VocabularyBuilder.Create(RegexOptions.IgnoreCase)
+            .Regex("[0-9]+", Number)
+            .IgnoreLiteral("rem")
+            .Build();
+
+        var match = lexer.NextMatch("REM42");
+
+        Assert.Equal(Number, match.Symbol.TokenId);
+        Assert.Equal(3, match.Symbol.Offset);
+    }
+
+    [Fact]
+    public void IgnoreLiteral_EmptyText_Throws() =>
+        Assert.Throws<ArgumentException>(() => VocabularyBuilder.Create().IgnoreLiteral(string.Empty));
 }
