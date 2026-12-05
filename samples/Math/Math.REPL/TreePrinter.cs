@@ -35,7 +35,7 @@ internal static class TreePrinter
                 break;
 
             case Group group:
-                Ink.WriteLine("( )", ConsoleColor.DarkGray);
+                Node("( )", ConsoleColor.DarkGray, nameof(Group));
                 Print(group.Expression, childIndent, root: false, last: true);
                 break;
 
@@ -49,7 +49,7 @@ internal static class TreePrinter
         }
     }
 
-    // The node's text, then its kind dimmed so an operator glyph doesn't read as part of the tree lines.
+    // The node's text, then its kind dimmed so a glyph doesn't read as part of the tree lines.
     private static void Node(string text, ConsoleColor color, string kind)
     {
         Ink.Write(text, color);
