@@ -172,7 +172,10 @@ public sealed class VocabularyBuilder
     /// Adds text to the ignore list, matched exactly without a regex.
     /// </summary>
     /// <param name="text">The text to skip; not empty.</param>
-    /// <inheritdoc cref="Literal(string, uint)" path="/remarks"/>
+    /// <remarks>
+    /// Compares as <see cref="Literal(string, uint)"/> does. Ignore patterns run before match patterns, so the text is
+    /// skipped even at the start of a longer token; use a regex such as <c>Ignore(@"rem\b")</c> for a word.
+    /// </remarks>
     public VocabularyBuilder IgnoreLiteral(string text)
     {
         ignorePatterns.Add(Pattern.Literal(text, IgnoredTokenId, (regexOptions & RegexOptions.IgnoreCase) != 0));
