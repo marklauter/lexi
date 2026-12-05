@@ -13,9 +13,11 @@ public static class ServiceCollectionExtensions
             .Create(RegexOptions.CultureInvariant)
             .Match("false", TokenIds.FALSE)
             .Match("true", TokenIds.TRUE)
-            .Match(CommonPatterns.IntegerLiteral(), TokenIds.INTEGER_LITERAL)
-            .Match(CommonPatterns.FloatingPointLiteral(), TokenIds.FLOATING_POINT_LITERAL)
-            .Match(CommonPatterns.ScientificNotationLiteral(), TokenIds.SCIENTIFIC_NOTATION_LITERAL)
+            // Unsigned literals: CommonPatterns' numeric literals take a leading minus, which would lex "1-2" as
+            // "1" and "-2". Here minus is always an operator, and the parser handles unary minus.
+            .Match(@"\d+", TokenIds.INTEGER_LITERAL)
+            .Match(@"\d+\.\d+", TokenIds.FLOATING_POINT_LITERAL)
+            .Match(@"\d+(?:\.\d+)?[eE][+\-]?\d+", TokenIds.SCIENTIFIC_NOTATION_LITERAL)
             .Match(@"\+", TokenIds.ADD)
             .Match("-", TokenIds.SUBTRACT)
             .Match(@"\*", TokenIds.MULTIPLY)

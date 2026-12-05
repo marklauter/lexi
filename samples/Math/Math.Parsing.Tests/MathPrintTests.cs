@@ -56,6 +56,17 @@ public sealed class MathPrintTests
         Assert.Contains("Integer", output, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Negation_Print_WritesNegationAndOperand()
+    {
+        var negation = new Negation(new Number(NumericTypes.Integer, 7));
+
+        var output = Capture(() => negation.Print());
+
+        Assert.Contains(nameof(Negation), output, StringComparison.Ordinal);
+        Assert.Contains("Integer: 7", output, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(NumericTypes.Integer, 42, "Integer: 42")]
     [InlineData(NumericTypes.FloatingPoint, 1.5, "FloatingPoint: 1.5")]

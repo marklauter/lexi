@@ -135,9 +135,11 @@ public static IServiceCollection AddParser(this IServiceCollection services)
         .Create(RegexOptions.CultureInvariant)
         .Match("false", TokenIds.FALSE)
         .Match("true", TokenIds.TRUE)
-        .Match(CommonPatterns.IntegerLiteral(), TokenIds.INTEGER_LITERAL)
-        .Match(CommonPatterns.FloatingPointLiteral(), TokenIds.FLOATING_POINT_LITERAL)
-        .Match(CommonPatterns.ScientificNotationLiteral(), TokenIds.SCIENTIFIC_NOTATION_LITERAL)
+        // Unsigned literals: CommonPatterns' numeric literals take a leading minus, which would lex "1-2" as
+        // "1" and "-2". Here minus is always an operator, and the parser handles unary minus.
+        .Match(@"\d+", TokenIds.INTEGER_LITERAL)
+        .Match(@"\d+\.\d+", TokenIds.FLOATING_POINT_LITERAL)
+        .Match(@"\d+(?:\.\d+)?[eE][+\-]?\d+", TokenIds.SCIENTIFIC_NOTATION_LITERAL)
         .Match(@"\+", TokenIds.ADD)
         .Match("-", TokenIds.SUBTRACT)
         .Match(@"\*", TokenIds.MULTIPLY)
@@ -238,8 +240,12 @@ public sealed class Parser(Lexer lexer)
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        return ParseTerm(new Source(source))
-            .Expression;
+        var term = ParseTerm(new Source(source));
+
+        var next = lexer.NextMatch(term.MatchResult);
+        return next.Symbol.IsEndOfSource
+            ? term.Expression
+            : throw new UnexpectedTokenException($"unexpected token '{ReadOffending(in next)}' at {next.Symbol.Offset}. expected operator or end of source.");
     }
 
     private ParseResult ParseTerm(Source script)
@@ -249,8 +255,7 @@ public sealed class Parser(Lexer lexer)
         var matchResult = left.MatchResult;
         matchResult = lexer.NextMatch(matchResult);
 
-        while (!matchResult.Source.IsEndOfSource
-            && matchResult.Symbol.IsOperator()
+        while (matchResult.Symbol.IsOperator()
             && matchResult.Symbol.IsTerm())
         {
             var right = ParseFactor(matchResult.Source);
@@ -275,8 +280,7 @@ public sealed class Parser(Lexer lexer)
         var matchResult = left.MatchResult;
         matchResult = lexer.NextMatch(matchResult);
 
-        while (!matchResult.Source.IsEndOfSource
-            && matchResult.Symbol.IsOperator()
+        while (matchResult.Symbol.IsOperator()
             && matchResult.Symbol.IsFactor())
         {
             var right = ParseValue(matchResult.Source);
@@ -296,64 +300,74 @@ public sealed class Parser(Lexer lexer)
 
     private ParseResult ParseValue(Source source)
     {
-        if (source.IsEndOfSource)
-        {
-            throw new UnexpectedEndOfSourceException("Unexpected end of source");
-        }
-
         var matchResult = lexer.NextMatch(source);
+
+        // Unary minus: fold a run of signs into one, in a loop, so a long run can't exhaust the stack.
+        var negative = false;
+        while (matchResult.Symbol.TokenId == TokenIds.SUBTRACT)
+        {
+            negative = !negative;
+            matchResult = lexer.NextMatch(matchResult);
+        }
 
         if (matchResult.Symbol.IsNumericLiteral())
         {
-            return new(ParseNumber(in matchResult), matchResult);
+            return new(ParseNumber(in matchResult, negative), matchResult);
         }
-        else if (matchResult.Symbol.IsOpenCircumfixDelimiter())
+
+        if (matchResult.Symbol.IsOpenCircumfixDelimiter())
         {
             var term = ParseTerm(matchResult.Source);
 
             matchResult = lexer.NextMatch(term.MatchResult);
             if (matchResult.Symbol.IsCloseCircumfixDelimiter())
             {
-                return new(new Group(term.Expression), matchResult);
+                Expression group = new Group(term.Expression);
+                return new(negative ? new Negation(group) : group, matchResult);
             }
 
-            if (matchResult.Symbol.IsMatch)
-            {
-                throw new UnexpectedTokenException($"unexpected token '{matchResult.Source.ReadSymbol(in matchResult.Symbol)}' at {matchResult.Symbol.Offset}. expected close parenthesis.");
-            }
-
-            throw new UnexpectedEndOfSourceException($"unexpected token '{source.Remaining()}' at {matchResult.Symbol.Offset}. expected close parenthesis.");
+            throw Unexpected(in matchResult, "close parenthesis");
         }
 
-        if (matchResult.Symbol.IsMatch)
-        {
-            throw new UnexpectedTokenException($"unexpected token '{matchResult.Source.ReadSymbol(in matchResult.Symbol)}' at {matchResult.Symbol.Offset}. expected number or open parenthesis.");
-        }
-
-        throw new UnexpectedTokenException($"unexpected token '{source.Remaining()}' at {matchResult.Symbol.Offset}. expected number or open parenthesis.");
+        throw Unexpected(in matchResult, "number, minus or open parenthesis");
     }
 
+    private static ParseException Unexpected(ref readonly MatchResult matchResult, string expected) =>
+        matchResult.Symbol.IsEndOfSource
+            ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.")
+            : new UnexpectedTokenException($"unexpected token '{ReadOffending(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.");
+
+    private static string ReadOffending(ref readonly MatchResult matchResult) =>
+        matchResult.Source.ReadSymbol(in matchResult.Symbol).ToString();
+
     [SuppressMessage("Style", "IDE0072:Add missing cases", Justification = "switch is complete")]
-    private static Number ParseNumber(ref readonly MatchResult matchResult)
+    private static Number ParseNumber(ref readonly MatchResult matchResult, bool negative)
     {
         var value = matchResult
             .Source
             .ReadSymbol(in matchResult.Symbol);
 
-        // todo: use TryParse and add error msg on false
+        var sign = negative ? -1 : 1;
         return matchResult.Symbol.TokenId switch
         {
             TokenIds.INTEGER_LITERAL => new Number(
                 NumericTypes.Integer,
-                int.Parse(value, NumberStyles.Integer, CultureInfo.InvariantCulture)),
+                ParseInteger(value, negative, matchResult.Symbol.Offset)),
             TokenIds.FLOATING_POINT_LITERAL => new Number(
                 NumericTypes.FloatingPoint,
-                double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture)),
+                sign * double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture)),
             TokenIds.SCIENTIFIC_NOTATION_LITERAL => new Number(
                 NumericTypes.ScientificNotation,
-                double.Parse(value, NumberStyles.Number | NumberStyles.AllowExponent, CultureInfo.InvariantCulture)),
+                sign * double.Parse(value, NumberStyles.Number | NumberStyles.AllowExponent, CultureInfo.InvariantCulture)),
             _ => new Number(NumericTypes.NotANumber, 0)
         };
     }
+
+    // The literal is unsigned, so parse its magnitude as long: -2147483648 is in range, 2147483648 is not.
+    private static int ParseInteger(ReadOnlySpan<char> digits, bool negative, int offset) =>
+        long.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var magnitude)
+            && (negative ? -magnitude : magnitude) is var value and >= int.MinValue and <= int.MaxValue
+            ? (int)value
+            : throw new ParseException($"integer literal '{(negative ? "-" : string.Empty)}{digits}' at {offset} is out of range.");
 }
 ```
