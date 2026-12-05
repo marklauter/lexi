@@ -11,7 +11,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Benchmarks (spike/span-first-lexer only) -->
+		<!-- Benchmarks: no project on main references this; kept for benchmark spikes. -->
 		<PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
 	</ItemGroup>
 
