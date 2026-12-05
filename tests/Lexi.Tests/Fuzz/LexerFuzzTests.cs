@@ -20,8 +20,9 @@ public sealed partial class LexerFuzzTests
 {
     private const RegexOptions ReferenceOptions = RegexOptions.ExplicitCapture | RegexOptions.Singleline;
 
-    // Pattern is built the usual way; Anchored is the same pattern as a \G-anchored Regex, which must lex identically.
-    // Alphabet lists the characters the pattern can match, so generated input exercises the chosen vocabulary.
+    // Pattern is built the usual way. Anchored is a hand-written \G twin built with its own options, independent of
+    // how Pattern wraps strings; for a generated \G regex the twin is the pattern itself. Alphabet holds sample
+    // characters the pattern matches (not a complete set), so generated input exercises the chosen vocabulary.
     private sealed record Entry(string Name, Pattern Pattern, Pattern Anchored, Regex Reference, uint TokenId, string Alphabet);
 
     [GeneratedRegex("a+")]
@@ -37,39 +38,42 @@ public sealed partial class LexerFuzzTests
 
     private static readonly Entry[] IgnorePool = BuildIgnorePool();
 
-    private static Entry FromString(string pattern, string alphabet, uint tokenId) =>
+    private static Entry FromString(string pattern, string twin, string alphabet, uint tokenId) =>
         new(
             pattern,
             Pattern.New(pattern, tokenId),
-            Pattern.New(new Regex($@"\G(?:{pattern})", Pattern.DefaultRegexOptions), tokenId),
+            Pattern.New(new Regex(twin, RegexOptions.None), tokenId),
             new Regex(pattern, ReferenceOptions),
             tokenId,
             alphabet);
 
-    private static Entry FromRegex(string name, Regex regex, string alphabet, uint tokenId)
+    private static Entry FromRegex(string name, Regex regex, string? twin, string alphabet, uint tokenId)
     {
         var pattern = Pattern.New(regex, tokenId);
-        return new(name, pattern, pattern, regex, tokenId, alphabet);
+        var anchored = twin is null ? pattern : Pattern.New(new Regex(twin, RegexOptions.None), tokenId);
+        return new(name, pattern, anchored, regex, tokenId, alphabet);
     }
 
     private static Entry[] BuildMatchPool()
     {
-        (string Pattern, string Alphabet)[] strings =
+        (string Pattern, string Twin, string Alphabet)[] strings =
         [
-            ("a", "a"), ("b", "b"), ("ab", "ab"), ("ba", "ab"), ("a+", "a"), ("b*", "b"), ("b*a", "ab"),
-            ("a|ab", "ab"), ("ab|a", "ab"), (@"\d+", "019"), ("-", "-"), ("=", "="), ("==|=", "="), ("=|==", "="),
-            ("[ab]+", "ab"), (".", string.Empty), ("a b", "a b"),
+            ("a", @"\Ga", "a"), ("b", @"\Gb", "b"), ("ab", @"\Gab", "ab"), ("ba", @"\Gba", "ab"),
+            ("a+", @"\Ga+", "a"), ("b*", @"\Gb*", "b"), ("b*a", @"\Gb*a", "ab"), ("a|ab", @"\G(a|ab)", "ab"),
+            ("ab|a", @"\G(ab|a)", "ab"), (@"\d+", @"\G\d+", "019"), ("-", @"\G-", "-"), ("=", @"\G=", "="),
+            ("==|=", @"\G(==|=)", "="), ("=|==", @"\G(=|==)", "="), ("[ab]+", @"\G[ab]+", "ab"),
+            (".", @"\G(?s:.)", string.Empty), ("a b", @"\Ga b", "a b"),
         ];
         var pool = new List<Entry>();
-        foreach (var (pattern, alphabet) in strings)
+        foreach (var (pattern, twin, alphabet) in strings)
         {
-            pool.Add(FromString(pattern, alphabet, (uint)pool.Count));
+            pool.Add(FromString(pattern, twin, alphabet, (uint)pool.Count));
         }
 
-        pool.Add(FromRegex("CommonPatterns.IntegerLiteral", CommonPatterns.IntegerLiteral(), "-019", (uint)pool.Count));
-        pool.Add(FromRegex("CommonPatterns.Identifier", CommonPatterns.Identifier(), "ab_1", (uint)pool.Count));
-        pool.Add(FromRegex("unanchored a+", UnanchoredAs(), "a", (uint)pool.Count));
-        pool.Add(FromRegex(@"unanchored \d", UnanchoredDigit(), "1", (uint)pool.Count));
+        pool.Add(FromRegex("CommonPatterns.IntegerLiteral", CommonPatterns.IntegerLiteral(), null, "-019", (uint)pool.Count));
+        pool.Add(FromRegex("CommonPatterns.Identifier", CommonPatterns.Identifier(), null, "ab_1", (uint)pool.Count));
+        pool.Add(FromRegex("unanchored a+", UnanchoredAs(), @"\Ga+", "a", (uint)pool.Count));
+        pool.Add(FromRegex(@"unanchored \d", UnanchoredDigit(), @"\G\d", "1", (uint)pool.Count));
         return [.. pool];
     }
 
@@ -77,13 +81,13 @@ public sealed partial class LexerFuzzTests
     {
         var pool = new List<Entry>
         {
-            FromString(" +", " ", 0),
-            FromString("\n", "\n", 1),
-            FromString("-", "-", 2),
+            FromString(" +", @"\G +", " ", 0),
+            FromString("\n", @"\G\n", "\n", 1),
+            FromString("-", @"\G-", "-", 2),
         };
-        pool.Add(FromRegex("CommonPatterns.Whitespace", CommonPatterns.Whitespace(), " \t\n", (uint)pool.Count));
-        pool.Add(FromRegex("CommonPatterns.NewLine", CommonPatterns.NewLine(), "\r\n", (uint)pool.Count));
-        pool.Add(FromRegex("unanchored space", UnanchoredSpace(), " ", (uint)pool.Count));
+        pool.Add(FromRegex("CommonPatterns.Whitespace", CommonPatterns.Whitespace(), null, " \t\n", (uint)pool.Count));
+        pool.Add(FromRegex("CommonPatterns.NewLine", CommonPatterns.NewLine(), null, "\r\n", (uint)pool.Count));
+        pool.Add(FromRegex("unanchored space", UnanchoredSpace(), @"\G ", " ", (uint)pool.Count));
         return [.. pool];
     }
 
@@ -199,7 +203,12 @@ public sealed partial class LexerFuzzTests
             print: Describe);
 
     private static string Describe((Entry[] Match, Entry[] Ignore, string Input) c) =>
-        $"match [{string.Join(", ", c.Match.Select(e => e.Name))}] ignore [{string.Join(", ", c.Ignore.Select(e => e.Name))}] input \"{c.Input.Replace("\n", "\\n", StringComparison.Ordinal)}\"";
+        $"match [{string.Join(", ", c.Match.Select(e => e.Name))}] ignore [{string.Join(", ", c.Ignore.Select(e => e.Name))}] input \"{Escape(c.Input)}\"";
+
+    private static string Escape(string input) => input
+        .Replace("\r", "\\r", StringComparison.Ordinal)
+        .Replace("\n", "\\n", StringComparison.Ordinal)
+        .Replace("\t", "\\t", StringComparison.Ordinal);
 
     private static int CountTokens(Lexer lexer, string input)
     {
