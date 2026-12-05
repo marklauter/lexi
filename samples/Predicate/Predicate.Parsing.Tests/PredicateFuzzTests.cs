@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Predicate.Parsing.Tests;
 
-// Property-based fuzzing of the Predicate parser. Run longer with the CsCheck_Iter or CsCheck_Time env vars.
+// Property-based fuzzing of the Predicate parser. Run longer with the CsCheck_Time env var (seconds per property).
 [ExcludeFromCodeCoverage]
 public sealed class PredicateFuzzTests(Parser parser)
 {
