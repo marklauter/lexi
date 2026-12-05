@@ -2,8 +2,6 @@
 
 internal sealed class TokenIds
 {
-    public const uint WHITE_SPACE = 0;
-
     // literals
     public const uint FLOATING_POINT_LITERAL = 3;
     public const uint INTEGER_LITERAL = 4;
