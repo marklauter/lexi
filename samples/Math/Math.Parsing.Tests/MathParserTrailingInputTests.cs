@@ -55,7 +55,9 @@ public sealed class MathParserTrailingInputTests(Parser parser)
     [InlineData("2147483648")]
     [InlineData("-2147483649")]
     [InlineData("99999999999999999999")]
-    public void Parse_IntegerOverflow_ThrowsParseException(string source) =>
+    [InlineData("1e999")]
+    [InlineData("-1.5e999")]
+    public void Parse_NumericOverflow_ThrowsParseException(string source) =>
         Assert.Throws<ParseException>(() => parser.Parse(source));
 
     [Theory]

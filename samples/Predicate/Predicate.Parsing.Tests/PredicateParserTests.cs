@@ -1,3 +1,4 @@
+using Predicate.Parsing.Exceptions;
 using Predicate.Parsing.Expressions;
 using System.Diagnostics.CodeAnalysis;
 
@@ -147,7 +148,7 @@ public sealed class PredicateParserTests(Parser parser)
     {
         var statement = parser.Parse("from T where x = 1 skip 5");
 
-        Assert.Equal(5, statement.Skip?.ToInt32());
+        Assert.Equal(5, statement.Skip);
         Assert.Null(statement.Take);
     }
 
@@ -157,7 +158,7 @@ public sealed class PredicateParserTests(Parser parser)
         var statement = parser.Parse("from T where x = 1 take 9");
 
         Assert.Null(statement.Skip);
-        Assert.Equal(9, statement.Take?.ToInt32());
+        Assert.Equal(9, statement.Take);
     }
 
     [Fact]
@@ -165,18 +166,21 @@ public sealed class PredicateParserTests(Parser parser)
     {
         var statement = parser.Parse("from T where x = 1 skip 5 take 9");
 
-        Assert.Equal(5, statement.Skip?.ToInt32());
-        Assert.Equal(9, statement.Take?.ToInt32());
+        Assert.Equal(5, statement.Skip);
+        Assert.Equal(9, statement.Take);
     }
 
-    [Fact]
-    public void Parse_SkipAndTake_AcceptNonIntegerNumerics()
-    {
-        var statement = parser.Parse("from T where x = 1 skip 1.5 take 2.0E1");
+    [Theory]
+    [InlineData("from T where x = 1 skip 1.5")]
+    [InlineData("from T where x = 1 take 2.0E1")]
+    public void Parse_NonIntegerCount_ThrowsUnexpectedToken(string source) =>
+        Assert.Throws<UnexpectedTokenException>(() => parser.Parse(source));
 
-        Assert.Equal(NumericTypes.FloatingPoint, statement.Skip?.Type);
-        Assert.Equal(NumericTypes.ScientificNotation, statement.Take?.Type);
-    }
+    [Theory]
+    [InlineData("from T where x = 1 skip -1")]
+    [InlineData("from T where x = 1 take -1")]
+    public void Parse_NegativeCount_ThrowsParseException(string source) =>
+        Assert.Throws<ParseException>(() => parser.Parse(source));
 
     [Fact]
     public void Parse_CapturesFromIdentifier() =>

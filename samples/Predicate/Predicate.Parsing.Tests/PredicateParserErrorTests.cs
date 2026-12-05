@@ -46,4 +46,12 @@ public sealed class PredicateParserErrorTests(Parser parser)
     [InlineData("from T where x = 1 take x")] // take value is not numeric
     public void Parse_UnexpectedToken_ThrowsUnexpectedToken(string source) =>
         Assert.Throws<UnexpectedTokenException>(() => parser.Parse(source));
+
+    [Fact]
+    public void Parse_UnmatchedCharacter_ReportsTheCharacter()
+    {
+        var exception = Assert.Throws<UnexpectedTokenException>(() => parser.Parse("from T where x = 1 @"));
+
+        Assert.StartsWith("unexpected token '@' at 19.", exception.Message, StringComparison.Ordinal);
+    }
 }

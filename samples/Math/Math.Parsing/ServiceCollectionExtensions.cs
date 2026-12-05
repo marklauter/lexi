@@ -11,8 +11,6 @@ public static class ServiceCollectionExtensions
     {
         var builder = VocabularyBuilder
             .Create(RegexOptions.CultureInvariant)
-            .Match("false", TokenIds.FALSE)
-            .Match("true", TokenIds.TRUE)
             // Unsigned literals: CommonPatterns' numeric literals take a leading minus, which would lex "1-2" as
             // "1" and "-2". Here minus is always an operator, and the parser handles unary minus.
             .Match(@"\d+", TokenIds.INTEGER_LITERAL)

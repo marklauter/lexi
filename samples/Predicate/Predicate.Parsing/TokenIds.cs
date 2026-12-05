@@ -7,16 +7,12 @@ internal static class SymbolExtensions
     public static bool IsComparisonOperator(this Symbol symbol) =>
         symbol.TokenId is TokenIds.EQUAL or TokenIds.NOT_EQUAL or TokenIds.LESS_THAN or TokenIds.GREATER_THAN or TokenIds.LESS_THAN_OR_EQUAL or TokenIds.GREATER_THAN_OR_EQUAL or TokenIds.STARTS_WITH or TokenIds.ENDS_WITH or TokenIds.CONTAINS;
 
-    public static bool IsKeyword(this Symbol symbol) =>
-        symbol.TokenId is TokenIds.FROM or TokenIds.WHERE or TokenIds.SKIP or TokenIds.TAKE;
-
     public static bool IsIdentifier(this Symbol symbol) =>
         symbol.TokenId == TokenIds.IDENTIFIER;
 }
 
 internal sealed class TokenIds
 {
-    public const uint WHITE_SPACE = 0;
     // literals
     public const uint FALSE = 1001;
     public const uint TRUE = 1002;
@@ -26,8 +22,6 @@ internal sealed class TokenIds
     public const uint STRING_LITERAL = 1006;
     public const uint CHAR_LITERAL = 1007;
     public const uint NULL_LITERAL = 1008;
-    public const uint ARRAY_LITERAL = 1009;
-    public const uint OBJECT_LITERAL = 1010;
 
     // delimiters
     public const uint OPEN_PARENTHESIS = '('; // 40
