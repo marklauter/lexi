@@ -1,5 +1,6 @@
 ﻿using Predicate.Parsing.Exceptions;
 using Predicate.Parsing.Expressions;
+using System.Globalization;
 
 namespace Predicate.REPL;
 
@@ -14,14 +15,14 @@ internal static class StatementPrinter
         if (statement.Skip != null)
         {
             PrintExpressionType(nameof(statement.Skip));
-            PrintExpressionValue(statement.Skip.ToString());
+            PrintExpressionValue(statement.Skip.Value.ToString(CultureInfo.InvariantCulture));
             Console.WriteLine();
         }
 
         if (statement.Take != null)
         {
             PrintExpressionType(nameof(statement.Take));
-            PrintExpressionValue(statement.Take.ToString());
+            PrintExpressionValue(statement.Take.Value.ToString(CultureInfo.InvariantCulture));
             Console.WriteLine();
         }
 
@@ -34,17 +35,6 @@ internal static class StatementPrinter
 
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine(exception.Message);
-        if (exception.Data.Contains("errors"))
-        {
-            var errors = (IEnumerable<string>?)exception.Data["errors"];
-            if (errors is not null)
-            {
-                foreach (var symbol in errors)
-                {
-                    Console.WriteLine(symbol);
-                }
-            }
-        }
 
         Console.ForegroundColor = fgcolor;
     }
@@ -114,7 +104,6 @@ internal static class StatementPrinter
         var value = expression switch
         {
             Identifier identifier => identifier.ToString(),
-            Keyword keyword => keyword.ToString(),
             BooleanLiteral booleanLiteral => booleanLiteral.ToString(),
             StringLiteral stringLiteral => stringLiteral.ToString(),
             NumericLiteral numericLiteral => numericLiteral.ToString(),

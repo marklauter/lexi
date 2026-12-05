@@ -122,32 +122,6 @@ public sealed class PredicateExpressionTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new NumericLiteral((NumericTypes)999, 0));
 
     [Theory]
-    [InlineData(TokenIds.FROM, Keywords.From, "from")]
-    [InlineData(TokenIds.WHERE, Keywords.Where, "where")]
-    [InlineData(TokenIds.SKIP, Keywords.Skip, "skip")]
-    [InlineData(TokenIds.TAKE, Keywords.Take, "take")]
-    public void Keyword_FromUInt32_MapsTokenToKeyword(uint tokenId, Keywords expected, string text)
-    {
-        var keyword = Keyword.FromUInt32(tokenId);
-
-        Assert.Equal(expected, keyword.Value);
-        Assert.Equal(expected, keyword.ToKeywords());
-        Assert.Equal(text, keyword.ToString());
-    }
-
-    [Fact]
-    public void Keyword_FromUInt32_UnknownToken_Throws() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Keyword.FromUInt32(uint.MaxValue));
-
-    [Fact]
-    public void Keyword_FromKeywords_RoundTrips() =>
-        Assert.Equal(Keywords.Where, Keyword.FromKeywords(Keywords.Where).Value);
-
-    [Fact]
-    public void Keyword_UndefinedValue_Throws() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new Keyword((Keywords)999));
-
-    [Theory]
     [InlineData(TokenIds.EQUAL, ComparisonOperators.Equal)]
     [InlineData(TokenIds.NOT_EQUAL, ComparisonOperators.NotEqual)]
     [InlineData(TokenIds.LESS_THAN, ComparisonOperators.LessThan)]
@@ -244,8 +218,8 @@ public sealed class PredicateExpressionTests
             Identifier.FromString("x"),
             ComparisonOperators.Equal,
             NumericLiteral.FromInt32(1));
-        var skip = NumericLiteral.FromInt32(1);
-        var take = NumericLiteral.FromInt32(2);
+        int? skip = 1;
+        int? take = 2;
 
         var statement = new Statement(from, predicate, skip, take);
 

@@ -30,8 +30,8 @@ public sealed class PredicateParseTests(Parser parser)
 
         var statement = parser.Parse(source);
         Assert.Equal(expectedIdentifier, statement.From.Value);
-        Assert.Equal(skipValue, statement.Skip?.Value);
-        Assert.Equal(takeValue, statement.Take?.Value);
+        Assert.Equal(skipValue, statement.Skip);
+        Assert.Equal(takeValue, statement.Take);
     }
 
     [Theory]

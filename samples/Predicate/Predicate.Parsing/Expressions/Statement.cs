@@ -3,5 +3,5 @@
 public sealed record Statement(
     Identifier From,
     Expression Predicate,
-    NumericLiteral? Skip,
-    NumericLiteral? Take);
+    int? Skip,
+    int? Take);
