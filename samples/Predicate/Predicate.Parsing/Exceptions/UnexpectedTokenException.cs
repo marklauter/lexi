@@ -14,4 +14,8 @@ public sealed class UnexpectedTokenException
     public UnexpectedTokenException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
+
+    public UnexpectedTokenException(string? message, int offset) : base(message, offset)
+    {
+    }
 }
