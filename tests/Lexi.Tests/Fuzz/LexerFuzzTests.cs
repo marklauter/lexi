@@ -54,6 +54,19 @@ public sealed partial class LexerFuzzTests
         return new(name, pattern, anchored, regex, tokenId, alphabet);
     }
 
+    private static Entry FromLiteral(string text, bool ignoreCase, string alphabet, uint tokenId)
+    {
+        var options = ignoreCase ? RegexOptions.IgnoreCase | RegexOptions.CultureInvariant : RegexOptions.None;
+        var escaped = Regex.Escape(text);
+        return new(
+            $"literal {text}{(ignoreCase ? " ignore case" : string.Empty)}",
+            Pattern.Literal(text, tokenId, ignoreCase),
+            Pattern.New(new Regex(@"\G" + escaped, options), tokenId),
+            new Regex(escaped, ReferenceOptions | options),
+            tokenId,
+            alphabet);
+    }
+
     private static Entry[] BuildMatchPool()
     {
         (string Pattern, string Twin, string Alphabet)[] strings =
@@ -74,6 +87,10 @@ public sealed partial class LexerFuzzTests
         pool.Add(FromRegex("CommonPatterns.Identifier", CommonPatterns.Identifier(), null, "ab_1", (uint)pool.Count));
         pool.Add(FromRegex("unanchored a+", UnanchoredAs(), @"\Ga+", "a", (uint)pool.Count));
         pool.Add(FromRegex(@"unanchored \d", UnanchoredDigit(), @"\G\d", "1", (uint)pool.Count));
+        pool.Add(FromLiteral("a", false, "a", (uint)pool.Count));
+        pool.Add(FromLiteral("ab", false, "ab", (uint)pool.Count));
+        pool.Add(FromLiteral("==", false, "=", (uint)pool.Count));
+        pool.Add(FromLiteral("ab", true, "abAB", (uint)pool.Count));
         return [.. pool];
     }
 
@@ -88,6 +105,7 @@ public sealed partial class LexerFuzzTests
         pool.Add(FromRegex("CommonPatterns.Whitespace", CommonPatterns.Whitespace(), null, " \t\n", (uint)pool.Count));
         pool.Add(FromRegex("CommonPatterns.NewLine", CommonPatterns.NewLine(), null, "\r\n", (uint)pool.Count));
         pool.Add(FromRegex("unanchored space", UnanchoredSpace(), @"\G ", " ", (uint)pool.Count));
+        pool.Add(FromLiteral(" ", false, " ", (uint)pool.Count));
         return [.. pool];
     }
 

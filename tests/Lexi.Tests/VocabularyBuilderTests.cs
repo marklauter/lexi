@@ -15,7 +15,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create()
-            .Match(@"[a-z]+", Word)
+            .Regex(@"[a-z]+", Word)
             .Build();
 
         var match = lexer.NextMatch("abc");
@@ -29,7 +29,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create()
-            .Match(CommonPatterns.Identifier(), Word)
+            .Regex(CommonPatterns.Identifier(), Word)
             .Build();
 
         Assert.Equal(Word, lexer.NextMatch("abc").Symbol.TokenId);
@@ -59,7 +59,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create()
-            .Match(@"[a-z]+", Word)
+            .Regex(@"[a-z]+", Word)
             .Ignore(@"\s+", Space)
             .Build();
 
@@ -75,7 +75,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create()
-            .Match(@"[a-z]+", Word)
+            .Regex(@"[a-z]+", Word)
             .Ignore(CommonPatterns.Whitespace(), Space)
             .Build();
 
@@ -89,7 +89,7 @@ public sealed class VocabularyBuilderTests
 
         var lexer = VocabularyBuilder
             .Create()
-            .Match(@"[a-z]+", Word)
+            .Regex(@"[a-z]+", Word)
             .Ignore(ignore)
             .Build();
 
@@ -101,7 +101,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create(RegexOptions.IgnoreCase)
-            .Match(@"[a-z]+", Word)
+            .Regex(@"[a-z]+", Word)
             .Build();
 
         var match = lexer.NextMatch("ABC");
@@ -115,7 +115,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create()
-            .Match("[a-z]+", Word)
+            .Regex("[a-z]+", Word)
             .Ignore(" +")
             .Build();
 
@@ -130,7 +130,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create()
-            .Match("[a-z]+", Word)
+            .Regex("[a-z]+", Word)
             .Ignore(CommonPatterns.Whitespace())
             .Build();
 
@@ -145,7 +145,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create(RegexOptions.None, TimeSpan.FromMilliseconds(10))
-            .Match("(a|aa)+c", Word)
+            .Regex("(a|aa)+c", Word)
             .Build();
 
         _ = Assert.Throws<RegexMatchTimeoutException>(() => lexer.NextMatch(new string('a', 40) + "!"));
@@ -156,7 +156,7 @@ public sealed class VocabularyBuilderTests
     {
         var lexer = VocabularyBuilder
             .Create(RegexOptions.None, TimeSpan.FromMilliseconds(10))
-            .Match("!", Word)
+            .Regex("!", Word)
             .Ignore("(a|aa)+c")
             .Build();
 
@@ -176,9 +176,54 @@ public sealed class VocabularyBuilderTests
 
     [Fact]
     public void Create_WithInfiniteTimeout_Succeeds() =>
-        Assert.NotNull(VocabularyBuilder.Create(RegexOptions.None, Regex.InfiniteMatchTimeout).Match("a", Word).Build());
+        Assert.NotNull(VocabularyBuilder.Create(RegexOptions.None, Regex.InfiniteMatchTimeout).Regex("a", Word).Build());
 
     [Fact]
     public void Create_WithLongestAllowedTimeout_Succeeds() =>
-        Assert.NotNull(VocabularyBuilder.Create(RegexOptions.None, TimeSpan.FromMilliseconds(int.MaxValue - 1)).Match("a", Word).Build());
+        Assert.NotNull(VocabularyBuilder.Create(RegexOptions.None, TimeSpan.FromMilliseconds(int.MaxValue - 1)).Regex("a", Word).Build());
+
+    [Fact]
+    public void Literal_LongestMatchWinsOverRegex()
+    {
+        var lexer = VocabularyBuilder.Create()
+            .Regex("=", Word)
+            .Literal("==", Number)
+            .Build();
+
+        var match = lexer.NextMatch("==");
+
+        Assert.Equal(Number, match.Symbol.TokenId);
+        Assert.Equal(2, match.Symbol.Length);
+    }
+
+    [Fact]
+    public void Literal_TieGoesToFirstRegistered()
+    {
+        var lexer = VocabularyBuilder.Create()
+            .Literal("if", Word)
+            .Regex("[a-z]+", Number)
+            .Build();
+
+        Assert.Equal(Word, lexer.NextMatch("if").Symbol.TokenId);
+    }
+
+    [Fact]
+    public void Literal_FollowsTheBuildersIgnoreCase()
+    {
+        var lexer = VocabularyBuilder.Create(RegexOptions.IgnoreCase)
+            .Literal("select", Word)
+            .Build();
+
+        Assert.Equal(Word, lexer.NextMatch("SELECT").Symbol.TokenId);
+    }
+
+#pragma warning disable CS0618 // the obsolete Match overloads forward to Regex
+    [Fact]
+    public void Match_String_ForwardsToRegex() =>
+        Assert.Equal(Word, VocabularyBuilder.Create().Match("[a-z]+", Word).Build().NextMatch("abc").Symbol.TokenId);
+
+    [Fact]
+    public void Match_Regex_ForwardsToRegex() =>
+        Assert.Equal(Word, VocabularyBuilder.Create().Match(CommonPatterns.Identifier(), Word).Build().NextMatch("abc").Symbol.TokenId);
+#pragma warning restore CS0618
 }

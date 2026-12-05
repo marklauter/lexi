@@ -28,9 +28,9 @@ using Lexi;
 
 var lexer = VocabularyBuilder
     .Create()
-    .Match(CommonPatterns.Identifier(), 1)
-    .Match(CommonPatterns.IntegerLiteral(), 2)
-    .Match("=", 3)
+    .Regex(CommonPatterns.Identifier(), 1)
+    .Regex(CommonPatterns.IntegerLiteral(), 2)
+    .Literal("=", 3)
     .Ignore(CommonPatterns.Whitespace())
     .Build();
 

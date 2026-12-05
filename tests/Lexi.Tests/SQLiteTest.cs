@@ -18,13 +18,13 @@ public sealed class SQLiteTest
 
     private static readonly Lexer Lexer = VocabularyBuilder
         .Create(RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
-        .Match("CREATE", (uint)StatementTokens.Create)
-        .Match(nameof(StatementTokens.Select), (uint)StatementTokens.Select)
-        .Match(nameof(StatementTokens.Alter), (uint)StatementTokens.Alter)
-        .Match(nameof(StatementTokens.Drop), (uint)StatementTokens.Drop)
-        .Match(nameof(StatementTokens.Insert), (uint)StatementTokens.Insert)
-        .Match(nameof(StatementTokens.Update), (uint)StatementTokens.Update)
-        .Match(nameof(StatementTokens.Delete), (uint)StatementTokens.Delete)
+        .Regex("CREATE", (uint)StatementTokens.Create)
+        .Regex(nameof(StatementTokens.Select), (uint)StatementTokens.Select)
+        .Regex(nameof(StatementTokens.Alter), (uint)StatementTokens.Alter)
+        .Regex(nameof(StatementTokens.Drop), (uint)StatementTokens.Drop)
+        .Regex(nameof(StatementTokens.Insert), (uint)StatementTokens.Insert)
+        .Regex(nameof(StatementTokens.Update), (uint)StatementTokens.Update)
+        .Regex(nameof(StatementTokens.Delete), (uint)StatementTokens.Delete)
         .Ignore(CommonPatterns.NewLine())
         .Ignore(CommonPatterns.Whitespace())
         .Build();

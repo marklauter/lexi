@@ -53,7 +53,7 @@ public sealed partial class UnanchoredRegexTests
     {
         var lexer = VocabularyBuilder
             .Create()
-            .Match("[a-z]+", Word)
+            .Regex("[a-z]+", Word)
             .Ignore(UnanchoredSpace())
             .Build();
 

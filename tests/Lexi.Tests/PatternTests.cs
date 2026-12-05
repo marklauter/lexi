@@ -103,4 +103,51 @@ public sealed class PatternTests
 
         Assert.Equal(Pattern.NoMatch - 1, symbol.TokenId);
     }
+
+    [Fact]
+    public void Literal_MatchesAtOffset()
+    {
+        var symbol = Pattern.Literal("+=", 4).Match("a += 1", 2);
+
+        Assert.True(symbol.IsMatch);
+        Assert.Equal(2, symbol.Offset);
+        Assert.Equal(2, symbol.Length);
+        Assert.Equal(4u, symbol.TokenId);
+    }
+
+    [Theory]
+    [InlineData("a +", 2)]
+    [InlineData("a", 1)]
+    [InlineData("+-", 0)]
+    public void Literal_WhenNoMatch_SetsNoMatchFlagAndZeroLengthAtOffset(string source, int offset)
+    {
+        var symbol = Pattern.Literal("+=", 4).Match(source, offset);
+
+        Assert.False(symbol.IsMatch);
+        Assert.Equal(offset, symbol.Offset);
+        Assert.Equal(0, symbol.Length);
+        Assert.Equal(4u | Pattern.NoMatch, symbol.TokenId);
+    }
+
+    [Fact]
+    public void Literal_IsNotARegex() =>
+        Assert.False(Pattern.Literal(@"\d", 1).Match("5", 0).IsMatch);
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void Literal_IgnoreCase(bool ignoreCase, bool expected) =>
+        Assert.Equal(expected, Pattern.Literal("select", 1, ignoreCase).Match("SELECT", 0).IsMatch);
+
+    [Fact]
+    public void Literal_NullText_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => Pattern.Literal(null!, 1));
+
+    [Fact]
+    public void Literal_EmptyText_Throws() =>
+        Assert.Throws<ArgumentException>(() => Pattern.Literal(string.Empty, 1));
+
+    [Fact]
+    public void Literal_ReservedTokenId_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Pattern.Literal("a", Pattern.NoMatch));
 }
