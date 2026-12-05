@@ -49,6 +49,25 @@ public sealed class Pattern
             : new(pattern, tokenId, regexOptions);
 
     /// <summary>
+    /// Creates a new pattern whose regex gives up after a time limit.
+    /// </summary>
+    /// <param name="pattern">The regular expression to be converted into a <see cref="Regex"/>.</param>
+    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="NoMatch"/>.</param>
+    /// <param name="regexOptions">The <see cref="RegexOptions"/> applied when compiling the pattern.</param>
+    /// <param name="matchTimeout">How long one match attempt may run, or <see cref="Regex.InfiniteMatchTimeout"/>.</param>
+    /// <returns>The new <see cref="Pattern"/>.</returns>
+    /// <remarks>
+    /// A timeout bounds a pattern that backtracks catastrophically. When an attempt runs over it, the lexer's
+    /// <c>NextMatch</c> throws <see cref="RegexMatchTimeoutException"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="regexOptions"/> includes <see cref="RegexOptions.RightToLeft"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="matchTimeout"/> is zero, negative, or too large and not <see cref="Regex.InfiniteMatchTimeout"/>.</exception>
+    public static Pattern New(string pattern, uint tokenId, RegexOptions regexOptions, TimeSpan matchTimeout) =>
+        (regexOptions & RegexOptions.RightToLeft) != 0
+            ? throw new ArgumentException(RightToLeftMessage, nameof(regexOptions))
+            : new(pattern, tokenId, regexOptions, matchTimeout);
+
+    /// <summary>
     /// Creates a new pattern.
     /// </summary>
     /// <param name="regex">The <see cref="Regex"/> used to match the token.</param>
@@ -80,12 +99,16 @@ public sealed class Pattern
     {
         this.regex = regex ?? throw new ArgumentNullException(nameof(regex));
         this.tokenId = tokenId >= NoMatch
-            ? throw new ArgumentOutOfRangeException($"Reserved token id conflict. Values over {NoMatch} are reserved.")
+            ? throw new ArgumentOutOfRangeException(nameof(tokenId), tokenId, $"Reserved token id conflict. Values from {NoMatch} up are reserved.")
             : tokenId;
     }
 
     private Pattern(string pattern, uint tokenId, RegexOptions regexOptions)
-        : this(new Regex(@$"\G(?:{pattern ?? throw new ArgumentNullException(nameof(pattern))})", DefaultRegexOptions | regexOptions), tokenId)
+        : this(pattern, tokenId, regexOptions, Regex.InfiniteMatchTimeout)
+    { }
+
+    private Pattern(string pattern, uint tokenId, RegexOptions regexOptions, TimeSpan matchTimeout)
+        : this(new Regex(@$"\G(?:{pattern ?? throw new ArgumentNullException(nameof(pattern))})", DefaultRegexOptions | regexOptions, matchTimeout), tokenId)
     { }
 
     private Pattern(string pattern, uint tokenId)

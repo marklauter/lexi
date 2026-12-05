@@ -23,7 +23,7 @@ public sealed class Startup
                 .Match(@"\G<", (uint)TestToken.GreaterThanOperator)
                 .Match(@"\G<=", (uint)TestToken.GreaterThanOrEqualOperator)
                 .Match(CommonPatterns.QuotedStringLiteral(), (uint)TestToken.StringLiteral)
-                .Ignore(CommonPatterns.Whitespace(), (uint)TestToken.WhiteSpace)
-                .Ignore(CommonPatterns.NewLine(), (uint)TestToken.WhiteSpace)
+                .Ignore(CommonPatterns.Whitespace())
+                .Ignore(CommonPatterns.NewLine())
                 .Build());
 }

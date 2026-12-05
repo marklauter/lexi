@@ -54,7 +54,8 @@ public sealed class VocabularyBuilderTests
     }
 
     [Fact]
-    public void Ignore_StringOverload_SkipsMatchedPrefix()
+    [Obsolete("Covers the obsolete overload that takes a token id.")]
+    public void Ignore_StringOverloadWithTokenId_SkipsMatchedPrefix()
     {
         var lexer = VocabularyBuilder
             .Create()
@@ -69,7 +70,8 @@ public sealed class VocabularyBuilderTests
     }
 
     [Fact]
-    public void Ignore_RegexOverload_SkipsMatchedPrefix()
+    [Obsolete("Covers the obsolete overload that takes a token id.")]
+    public void Ignore_RegexOverloadWithTokenId_SkipsMatchedPrefix()
     {
         var lexer = VocabularyBuilder
             .Create()
@@ -107,4 +109,62 @@ public sealed class VocabularyBuilderTests
         Assert.Equal(Word, match.Symbol.TokenId);
         Assert.Equal("ABC", match.Source.ReadSymbol(in match.Symbol));
     }
+
+    [Fact]
+    public void Ignore_StringOverload_SkipsMatchedPrefix()
+    {
+        var lexer = VocabularyBuilder
+            .Create()
+            .Match("[a-z]+", Word)
+            .Ignore(" +")
+            .Build();
+
+        var match = lexer.NextMatch("   abc");
+
+        Assert.Equal(Word, match.Symbol.TokenId);
+        Assert.Equal(3, match.Symbol.Offset);
+    }
+
+    [Fact]
+    public void Ignore_RegexOverload_SkipsMatchedPrefix()
+    {
+        var lexer = VocabularyBuilder
+            .Create()
+            .Match("[a-z]+", Word)
+            .Ignore(CommonPatterns.Whitespace())
+            .Build();
+
+        var match = lexer.NextMatch("  abc");
+
+        Assert.Equal(Word, match.Symbol.TokenId);
+        Assert.Equal(2, match.Symbol.Offset);
+    }
+
+    [Fact]
+    public void Create_WithTimeout_CatastrophicPattern_ThrowsRegexMatchTimeout()
+    {
+        var lexer = VocabularyBuilder
+            .Create(RegexOptions.None, TimeSpan.FromMilliseconds(10))
+            .Match("(a|aa)+c", Word)
+            .Build();
+
+        _ = Assert.Throws<RegexMatchTimeoutException>(() => lexer.NextMatch(new string('a', 40) + "!"));
+    }
+
+    [Fact]
+    public void Create_WithTimeout_AppliesToIgnorePatterns()
+    {
+        var lexer = VocabularyBuilder
+            .Create(RegexOptions.None, TimeSpan.FromMilliseconds(10))
+            .Match("!", Word)
+            .Ignore("(a|aa)+c")
+            .Build();
+
+        _ = Assert.Throws<RegexMatchTimeoutException>(() => lexer.NextMatch(new string('a', 40) + "!"));
+    }
+
+    [Fact]
+    public void Create_WithInvalidTimeout_ThrowsWhenAPatternIsAdded() =>
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => VocabularyBuilder.Create(RegexOptions.None, TimeSpan.FromMilliseconds(-5)).Match("a", Word));
 }
