@@ -106,6 +106,8 @@ internal static class StatementPrinter
             Identifier identifier => identifier.ToString(),
             BooleanLiteral booleanLiteral => booleanLiteral.ToString(),
             StringLiteral stringLiteral => stringLiteral.ToString(),
+            CharacterLiteral characterLiteral => characterLiteral.ToString(),
+            NullLiteral => "null",
             NumericLiteral numericLiteral => numericLiteral.ToString(),
             _ => "unexpected expression",
         };
