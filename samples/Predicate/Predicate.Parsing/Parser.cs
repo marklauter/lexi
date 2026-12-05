@@ -196,7 +196,14 @@ public sealed class Parser(Lexer lexer)
             ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset)
             : new UnexpectedTokenException($"unexpected token '{Read(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset);
 
-    // The symbol's own text: a NoMatch symbol spans the one offending character.
-    private static string Read(ref readonly MatchResult matchResult) =>
-        matchResult.Source.Span.Slice(matchResult.Symbol.Offset, matchResult.Symbol.Length).ToString();
+    private static string Read(ref readonly MatchResult matchResult)
+    {
+        // A NoMatch symbol covers one UTF-16 unit; widen it to a whole surrogate pair.
+        var span = matchResult.Source.Span;
+        var offset = matchResult.Symbol.Offset;
+        var length = !matchResult.Symbol.IsMatch && offset + 1 < span.Length && char.IsSurrogatePair(span[offset], span[offset + 1])
+            ? 2
+            : matchResult.Symbol.Length;
+        return span.Slice(offset, length).ToString();
+    }
 }

@@ -28,7 +28,7 @@ public sealed record BinaryOperation(
         TokenIds.MULTIPLY => "*",
         TokenIds.DIVIDE => "/",
         TokenIds.MODULUS => "%",
-        _ => throw new NotSupportedException($"unexpected operator {OperatorId}"),
+        _ => "?",
     };
 
     public override IEnumerable<Expression> Children()

@@ -120,8 +120,16 @@ public sealed class Parser(Lexer lexer)
             ? new UnexpectedEndOfSourceException($"unexpected end of source at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset)
             : new UnexpectedTokenException($"unexpected token '{ReadOffending(in matchResult)}' at {matchResult.Symbol.Offset}. expected {expected}.", matchResult.Symbol.Offset);
 
-    private static string ReadOffending(ref readonly MatchResult matchResult) =>
-        matchResult.Source.Span.Slice(matchResult.Symbol.Offset, matchResult.Symbol.Length).ToString();
+    private static string ReadOffending(ref readonly MatchResult matchResult)
+    {
+        // A NoMatch symbol covers one UTF-16 unit; widen it to a whole surrogate pair.
+        var span = matchResult.Source.Span;
+        var offset = matchResult.Symbol.Offset;
+        var length = !matchResult.Symbol.IsMatch && offset + 1 < span.Length && char.IsSurrogatePair(span[offset], span[offset + 1])
+            ? 2
+            : matchResult.Symbol.Length;
+        return span.Slice(offset, length).ToString();
+    }
 
     [SuppressMessage("Style", "IDE0072:Add missing cases", Justification = "switch is complete")]
     private static Number ParseNumber(ref readonly MatchResult matchResult, bool negative)

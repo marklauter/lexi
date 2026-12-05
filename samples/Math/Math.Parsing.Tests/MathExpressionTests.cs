@@ -29,9 +29,8 @@ public sealed class MathExpressionTests(Parser parser)
         Assert.Equal(glyph, new BinaryOperation(new Number(NumericTypes.Integer, 1), new Number(NumericTypes.Integer, 2), operatorId).Operator);
 
     [Fact]
-    public void BinaryOperation_Operator_UnknownOperator_Throws() =>
-        Assert.Throws<NotSupportedException>(() =>
-            new BinaryOperation(new Number(NumericTypes.Integer, 1), new Number(NumericTypes.Integer, 2), uint.MaxValue).Operator);
+    public void BinaryOperation_Operator_UnknownOperator_IsQuestionMark() =>
+        Assert.Equal("?", new BinaryOperation(new Number(NumericTypes.Integer, 1), new Number(NumericTypes.Integer, 2), uint.MaxValue).Operator);
 
     [Fact]
     public void BinaryOperation_Evaluate_UnknownOperator_Throws()

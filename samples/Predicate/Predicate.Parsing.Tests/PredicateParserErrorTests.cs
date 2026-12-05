@@ -67,4 +67,8 @@ public sealed class PredicateParserErrorTests(Parser parser)
     [Fact]
     public void ParseException_WithoutOffset_ReportsMinusOne() =>
         Assert.Equal(-1, new ParseException("message").Offset);
+
+    [Fact]
+    public void Parse_UnmatchedSurrogatePair_ReportsTheWholeCharacter() =>
+        Assert.StartsWith("unexpected token '😀' at 19.", Assert.Throws<UnexpectedTokenException>(() => parser.Parse("from T where x = 1 😀")).Message, StringComparison.Ordinal);
 }

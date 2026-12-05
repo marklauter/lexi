@@ -49,4 +49,8 @@ public sealed class MathParserErrorTests(Parser parser)
     [Fact]
     public void ParseException_WithoutOffset_ReportsMinusOne() =>
         Assert.Equal(-1, new ParseException("message").Offset);
+
+    [Fact]
+    public void Parse_UnmatchedSurrogatePair_ReportsTheWholeCharacter() =>
+        Assert.StartsWith("unexpected token '😀' at 4.", Assert.Throws<UnexpectedTokenException>(() => parser.Parse("1 + 😀")).Message, StringComparison.Ordinal);
 }
