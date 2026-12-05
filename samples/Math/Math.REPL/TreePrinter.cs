@@ -1,4 +1,5 @@
-﻿using Math.Parsing.Expressions;
+﻿using Math.Parsing;
+using Math.Parsing.Expressions;
 using System.Globalization;
 
 namespace Math.REPL;
@@ -23,13 +24,13 @@ internal static class TreePrinter
         switch (expression)
         {
             case BinaryOperation operation:
-                Ink.WriteLine(operation.Operator, ConsoleColor.Magenta);
+                Node(operation.Operator, ConsoleColor.Magenta, OperatorName(operation.OperatorId));
                 Print(operation.Left, childIndent, root: false, last: false);
                 Print(operation.Right, childIndent, root: false, last: true);
                 break;
 
             case Negation negation:
-                Ink.WriteLine("-", ConsoleColor.Magenta);
+                Node("-", ConsoleColor.Magenta, nameof(Negation));
                 Print(negation.Operand, childIndent, root: false, last: true);
                 break;
 
@@ -39,7 +40,7 @@ internal static class TreePrinter
                 break;
 
             case Number number:
-                Ink.WriteLine(number.IsNaN() ? "NaN" : number.Value.ToString(CultureInfo.InvariantCulture), ConsoleColor.Yellow);
+                Node(number.IsNaN() ? "NaN" : number.Value.ToString(CultureInfo.InvariantCulture), ConsoleColor.Yellow, number.Type.ToString());
                 break;
 
             default:
@@ -47,4 +48,21 @@ internal static class TreePrinter
                 break;
         }
     }
+
+    // The node's text, then its kind dimmed so an operator glyph doesn't read as part of the tree lines.
+    private static void Node(string text, ConsoleColor color, string kind)
+    {
+        Ink.Write(text, color);
+        Ink.WriteLine($"  {kind}", ConsoleColor.DarkGray);
+    }
+
+    private static string OperatorName(uint operatorId) => operatorId switch
+    {
+        TokenIds.ADD => "Add",
+        TokenIds.SUBTRACT => "Subtract",
+        TokenIds.MULTIPLY => "Multiply",
+        TokenIds.DIVIDE => "Divide",
+        TokenIds.MODULUS => "Modulus",
+        _ => nameof(BinaryOperation),
+    };
 }
