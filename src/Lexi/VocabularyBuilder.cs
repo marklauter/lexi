@@ -25,13 +25,13 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Creates a builder with the default options.
+    /// Creates a <see cref="VocabularyBuilder"/> with the default options.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static VocabularyBuilder Create() => new(RegexOptions.None, Regex.InfiniteMatchTimeout);
 
     /// <summary>
-    /// Creates a builder whose string patterns add options to the defaults.
+    /// Creates a <see cref="VocabularyBuilder"/> whose string patterns add <paramref name="regexOptions"/> to the default options.
     /// </summary>
     /// <param name="regexOptions">Added to the default options.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -50,7 +50,7 @@ public sealed class VocabularyBuilder
     private static readonly TimeSpan MaxMatchTimeout = TimeSpan.FromMilliseconds(int.MaxValue - 1);
 
     /// <summary>
-    /// Creates a lexer from the patterns added so far.
+    /// Creates a <see cref="Lexer"/> from the patterns added so far.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Lexer Build() => new([.. matchPatterns], [.. ignorePatterns]);
@@ -70,7 +70,7 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a regex to the match list.
+    /// Adds a <see cref="Regex"/> to the match list.
     /// </summary>
     /// <param name="regex">The regex.</param>
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
@@ -112,7 +112,7 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a regex to the ignore list.
+    /// Adds a <see cref="Regex"/> to the ignore list.
     /// </summary>
     /// <param name="regex">The regex.</param>
     /// <param name="tokenId">Unused.</param>
@@ -140,7 +140,7 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a regex to the ignore list.
+    /// Adds a <see cref="Regex"/> to the ignore list.
     /// </summary>
     /// <param name="regex">The regex.</param>
     /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>

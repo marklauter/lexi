@@ -23,7 +23,7 @@ public sealed class Pattern
     public const uint NoMatch = 1U << 30;
 
     /// <summary>
-    /// Creates a pattern from a regular expression.
+    /// Creates a <see cref="Pattern"/> from a regular expression.
     /// </summary>
     /// <param name="pattern">The regular expression.</param>
     /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
@@ -51,7 +51,7 @@ public sealed class Pattern
             : new(pattern, tokenId, regexOptions, matchTimeout);
 
     /// <summary>
-    /// Creates a pattern from a <see cref="Regex"/>.
+    /// Creates a <see cref="Pattern"/> from a <see cref="Regex"/>.
     /// </summary>
     /// <param name="regex">The regex.</param>
     /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
