@@ -83,7 +83,7 @@ public sealed class VocabularyBuilder
     /// </summary>
     /// <param name="text">The text to match; not empty.</param>
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
-    /// <remarks>Ignores case when the builder's options include <see cref="RegexOptions.IgnoreCase"/>.</remarks>
+    /// <remarks>Compares ordinally, ignoring case (<see cref="StringComparison.OrdinalIgnoreCase"/>) when the builder's options include <see cref="RegexOptions.IgnoreCase"/>. Other options do not apply.</remarks>
     public VocabularyBuilder Literal(
         string text,
         uint tokenId)
