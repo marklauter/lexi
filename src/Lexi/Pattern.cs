@@ -23,61 +23,39 @@ public sealed class Pattern
     public const uint NoMatch = 1U << 30;
 
     /// <summary>
-    /// Creates a new pattern.
+    /// Creates a pattern from a regular expression.
     /// </summary>
-    /// <param name="pattern">The regular expression to be converted into a <see cref="Regex"/>.</param>
-    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="NoMatch"/>.</param>
-    /// <returns>The new <see cref="Pattern"/>.</returns>
+    /// <param name="pattern">The regular expression.</param>
+    /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
     public static Pattern New(string pattern, uint tokenId) =>
         new(pattern, tokenId);
 
-    /// <summary>
-    /// Creates a new pattern.
-    /// </summary>
-    /// <param name="pattern">The regular expression to be converted into a <see cref="Regex"/>.</param>
-    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="NoMatch"/>.</param>
-    /// <param name="regexOptions">The <see cref="RegexOptions"/> applied when compiling the pattern.</param>
-    /// <returns>The new <see cref="Pattern"/>.</returns>
-    /// <remarks>
-    /// The pattern is wrapped in <c>\G(?:…)</c>, so <see cref="RegexOptions.NonBacktracking"/>, which does not
-    /// support <c>\G</c>, throws <see cref="NotSupportedException"/>.
-    /// </remarks>
+    /// <inheritdoc cref="New(string, uint)"/>
+    /// <param name="pattern">The regular expression.</param>
+    /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
+    /// <param name="regexOptions">Added to the default options.</param>
     /// <exception cref="ArgumentException"><paramref name="regexOptions"/> includes <see cref="RegexOptions.RightToLeft"/>.</exception>
     public static Pattern New(string pattern, uint tokenId, RegexOptions regexOptions) =>
         (regexOptions & RegexOptions.RightToLeft) != 0
             ? throw new ArgumentException(RightToLeftMessage, nameof(regexOptions))
             : new(pattern, tokenId, regexOptions);
 
-    /// <summary>
-    /// Creates a new pattern whose regex gives up after a time limit.
-    /// </summary>
-    /// <param name="pattern">The regular expression to be converted into a <see cref="Regex"/>.</param>
-    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="NoMatch"/>.</param>
-    /// <param name="regexOptions">The <see cref="RegexOptions"/> applied when compiling the pattern.</param>
-    /// <param name="matchTimeout">How long one match attempt may run, or <see cref="Regex.InfiniteMatchTimeout"/>.</param>
-    /// <returns>The new <see cref="Pattern"/>.</returns>
-    /// <remarks>
-    /// A timeout bounds a pattern that backtracks catastrophically. When an attempt runs over it, the lexer's
-    /// <c>NextMatch</c> throws <see cref="RegexMatchTimeoutException"/>.
-    /// </remarks>
-    /// <exception cref="ArgumentException"><paramref name="regexOptions"/> includes <see cref="RegexOptions.RightToLeft"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="matchTimeout"/> is zero, negative, or too large and not <see cref="Regex.InfiniteMatchTimeout"/>.</exception>
+    /// <inheritdoc cref="New(string, uint, RegexOptions)"/>
+    /// <param name="pattern">The regular expression.</param>
+    /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
+    /// <param name="regexOptions">Added to the default options.</param>
+    /// <param name="matchTimeout">Per match attempt, or <see cref="Regex.InfiniteMatchTimeout"/>.</param>
     public static Pattern New(string pattern, uint tokenId, RegexOptions regexOptions, TimeSpan matchTimeout) =>
         (regexOptions & RegexOptions.RightToLeft) != 0
             ? throw new ArgumentException(RightToLeftMessage, nameof(regexOptions))
             : new(pattern, tokenId, regexOptions, matchTimeout);
 
     /// <summary>
-    /// Creates a new pattern.
+    /// Creates a pattern from a <see cref="Regex"/>.
     /// </summary>
-    /// <param name="regex">The <see cref="Regex"/> used to match the token.</param>
-    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="NoMatch"/>.</param>
-    /// <returns>The new <see cref="Pattern"/>.</returns>
-    /// <remarks>
-    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>\G</c> stops
-    /// looking at that offset; one without it is still correct, but every failed match scans the rest of the
-    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>\G</c>.
-    /// </remarks>
+    /// <param name="regex">The regex.</param>
+    /// <param name="tokenId">Less than <see cref="NoMatch"/>.</param>
+    /// <remarks>Anchor with <c>\G</c>; an unanchored regex rescans the source.</remarks>
     /// <exception cref="ArgumentException">The regex uses <see cref="RegexOptions.RightToLeft"/>.</exception>
     public static Pattern New(Regex regex, uint tokenId) =>
         regex is { RightToLeft: true }

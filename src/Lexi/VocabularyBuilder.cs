@@ -25,36 +25,22 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Creates a new <see cref="VocabularyBuilder"/> with <see cref="RegexOptions.None"/>.
+    /// Creates a builder with the default options.
     /// </summary>
-    /// <returns>A new <see cref="VocabularyBuilder"/>.</returns>
-    /// <seealso cref="RegexOptions"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static VocabularyBuilder Create() => new(RegexOptions.None, Regex.InfiniteMatchTimeout);
 
     /// <summary>
-    /// Creates a new <see cref="VocabularyBuilder"/> with the specified <see cref="RegexOptions"/>.
+    /// Creates a builder whose string patterns add options to the defaults.
     /// </summary>
-    /// <param name="regexOptions">The default <see cref="RegexOptions"/> the builder uses to create <see cref="Regex"/> patterns from strings.</param>
-    /// <returns>A new <see cref="VocabularyBuilder"/>.</returns>
-    /// <remarks>
-    /// RegexOptions may be overridden in calls to Match and Ignore.
-    /// </remarks>
+    /// <param name="regexOptions">Added to the default options.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static VocabularyBuilder Create(RegexOptions regexOptions) => new(regexOptions, Regex.InfiniteMatchTimeout);
 
-    /// <summary>
-    /// Creates a new <see cref="VocabularyBuilder"/> with the specified <see cref="RegexOptions"/> and match timeout.
-    /// </summary>
-    /// <param name="regexOptions">The default <see cref="RegexOptions"/> the builder uses to create <see cref="Regex"/> patterns from strings.</param>
-    /// <param name="matchTimeout">How long one match attempt of a pattern built from a string may run, or <see cref="Regex.InfiniteMatchTimeout"/>.</param>
-    /// <returns>A new <see cref="VocabularyBuilder"/>.</returns>
-    /// <remarks>
-    /// The timeout bounds a string pattern that backtracks catastrophically; when an attempt runs over it, the lexer's
-    /// <c>NextMatch</c> throws <see cref="RegexMatchTimeoutException"/>. A <see cref="Regex"/> passed to Match or
-    /// Ignore keeps its own timeout.
-    /// </remarks>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="matchTimeout"/> is zero, negative, or longer than <see cref="Regex"/> allows, and not <see cref="Regex.InfiniteMatchTimeout"/>.</exception>
+    /// <inheritdoc cref="Create(RegexOptions)"/>
+    /// <param name="regexOptions">Added to the default options.</param>
+    /// <param name="matchTimeout">Per match attempt, or <see cref="Regex.InfiniteMatchTimeout"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="matchTimeout"/> is not a valid <see cref="Regex"/> timeout.</exception>
     public static VocabularyBuilder Create(RegexOptions regexOptions, TimeSpan matchTimeout) =>
         matchTimeout == Regex.InfiniteMatchTimeout || matchTimeout > TimeSpan.Zero && matchTimeout <= MaxMatchTimeout
             ? new(regexOptions, matchTimeout)
@@ -64,18 +50,16 @@ public sealed class VocabularyBuilder
     private static readonly TimeSpan MaxMatchTimeout = TimeSpan.FromMilliseconds(int.MaxValue - 1);
 
     /// <summary>
-    /// Creates a new <see cref="Lexer"/> from the match and ignore patterns collected by the builder.
+    /// Creates a lexer from the patterns added so far.
     /// </summary>
-    /// <returns>A new <see cref="Lexer"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Lexer Build() => new([.. matchPatterns], [.. ignorePatterns]);
 
     /// <summary>
-    /// Adds a pattern to the match list.
+    /// Adds a regular expression to the match list.
     /// </summary>
-    /// <param name="pattern">The regular expression string from which to build a <see cref="Regex"/> to add to the match list.</param>
-    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="Pattern.NoMatch"/>.</param>
-    /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
+    /// <param name="pattern">The regular expression.</param>
+    /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Match(
         string pattern,
@@ -86,17 +70,12 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a pattern to the match list.
+    /// Adds a regex to the match list.
     /// </summary>
-    /// <param name="regex">The <see cref="Regex"/> to add to the match list.</param>
-    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="Pattern.NoMatch"/>.</param>
-    /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
-    /// <remarks>
-    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>\G</c> stops
-    /// looking at that offset; one without it is still correct, but every failed match scans the rest of the
-    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>\G</c>.
-    /// </remarks>
-    /// <exception cref="ArgumentException">The regex uses <see cref="RegexOptions.RightToLeft"/>.</exception>
+    /// <param name="regex">The regex.</param>
+    /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
+    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
+    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Match(
         Regex regex,
@@ -109,8 +88,7 @@ public sealed class VocabularyBuilder
     /// <summary>
     /// Adds a set of patterns to the match list.
     /// </summary>
-    /// <param name="patterns">A prebuilt <see cref="Pattern"/> set to append to the match list.</param>
-    /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
+    /// <param name="patterns">The patterns.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Match(Pattern[] patterns)
     {
@@ -119,11 +97,10 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a pattern to the ignore list.
+    /// Adds a regular expression to the ignore list.
     /// </summary>
-    /// <param name="pattern">The regular expression string from which to build a <see cref="Regex"/> to add to the ignore list.</param>
-    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="Pattern.NoMatch"/>.</param>
-    /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
+    /// <param name="pattern">The regular expression.</param>
+    /// <param name="tokenId">Unused.</param>
     [Obsolete("Ignored patterns never surface a token, so the token id is unused. Call Ignore without it.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(
@@ -135,17 +112,12 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a pattern to the ignore list.
+    /// Adds a regex to the ignore list.
     /// </summary>
-    /// <param name="regex">The <see cref="Regex"/> to add to the ignore list.</param>
-    /// <param name="tokenId">The token identifier for the pattern. Must be less than <see cref="Pattern.NoMatch"/>.</param>
-    /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
-    /// <remarks>
-    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>\G</c> stops
-    /// looking at that offset; one without it is still correct, but every failed match scans the rest of the
-    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>\G</c>.
-    /// </remarks>
-    /// <exception cref="ArgumentException">The regex uses <see cref="RegexOptions.RightToLeft"/>.</exception>
+    /// <param name="regex">The regex.</param>
+    /// <param name="tokenId">Unused.</param>
+    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
+    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
     [Obsolete("Ignored patterns never surface a token, so the token id is unused. Call Ignore without it.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(
@@ -157,10 +129,9 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a pattern to the ignore list.
+    /// Adds a regular expression to the ignore list.
     /// </summary>
-    /// <param name="pattern">The regular expression string from which to build a <see cref="Regex"/> to add to the ignore list.</param>
-    /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
+    /// <param name="pattern">The regular expression.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(string pattern)
     {
@@ -169,16 +140,11 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a pattern to the ignore list.
+    /// Adds a regex to the ignore list.
     /// </summary>
-    /// <param name="regex">The <see cref="Regex"/> to add to the ignore list.</param>
-    /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
-    /// <remarks>
-    /// Only a match that starts at the lexer's current offset counts. A regex that begins with <c>\G</c> stops
-    /// looking at that offset; one without it is still correct, but every failed match scans the rest of the
-    /// source. <see cref="RegexOptions.NonBacktracking"/> does not support <c>\G</c>.
-    /// </remarks>
-    /// <exception cref="ArgumentException">The regex uses <see cref="RegexOptions.RightToLeft"/>.</exception>
+    /// <param name="regex">The regex.</param>
+    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
+    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(Regex regex)
     {
@@ -189,8 +155,7 @@ public sealed class VocabularyBuilder
     /// <summary>
     /// Adds a set of patterns to the ignore list.
     /// </summary>
-    /// <param name="patterns">A prebuilt <see cref="Pattern"/> set to append to the ignore list.</param>
-    /// <returns>The same <see cref="VocabularyBuilder"/> instance for chaining.</returns>
+    /// <param name="patterns">The patterns.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public VocabularyBuilder Ignore(Pattern[] patterns)
     {
