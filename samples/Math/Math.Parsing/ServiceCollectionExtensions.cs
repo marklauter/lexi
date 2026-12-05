@@ -13,16 +13,16 @@ public static class ServiceCollectionExtensions
             .Create(RegexOptions.CultureInvariant)
             // Unsigned literals: CommonPatterns' numeric literals take a leading minus, which would lex "1-2" as
             // "1" and "-2". Here minus is always an operator, and the parser handles unary minus.
-            .Match(@"\d+", TokenIds.INTEGER_LITERAL)
-            .Match(@"\d+\.\d+", TokenIds.FLOATING_POINT_LITERAL)
-            .Match(@"\d+(?:\.\d+)?[eE][+\-]?\d+", TokenIds.SCIENTIFIC_NOTATION_LITERAL)
-            .Match(@"\+", TokenIds.ADD)
-            .Match("-", TokenIds.SUBTRACT)
-            .Match(@"\*", TokenIds.MULTIPLY)
-            .Match("/", TokenIds.DIVIDE)
-            .Match("%", TokenIds.MODULUS)
-            .Match(@"\(", TokenIds.OPEN_PARENTHESIS)
-            .Match(@"\)", TokenIds.CLOSE_PARENTHESIS)
+            .Regex(@"\d+", TokenIds.INTEGER_LITERAL)
+            .Regex(@"\d+\.\d+", TokenIds.FLOATING_POINT_LITERAL)
+            .Regex(@"\d+(?:\.\d+)?[eE][+\-]?\d+", TokenIds.SCIENTIFIC_NOTATION_LITERAL)
+            .Literal("+", TokenIds.ADD)
+            .Literal("-", TokenIds.SUBTRACT)
+            .Literal("*", TokenIds.MULTIPLY)
+            .Literal("/", TokenIds.DIVIDE)
+            .Literal("%", TokenIds.MODULUS)
+            .Literal("(", TokenIds.OPEN_PARENTHESIS)
+            .Literal(")", TokenIds.CLOSE_PARENTHESIS)
             .Ignore(CommonPatterns.Whitespace())
             .Ignore(CommonPatterns.NewLine());
 

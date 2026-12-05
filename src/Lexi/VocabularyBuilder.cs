@@ -25,20 +25,20 @@ public sealed class VocabularyBuilder
     /// <summary>
     /// Creates a <see cref="VocabularyBuilder"/> with the default options.
     /// </summary>
-    public static VocabularyBuilder Create() => new(RegexOptions.None, Regex.InfiniteMatchTimeout);
+    public static VocabularyBuilder Create() => new(RegexOptions.None, System.Text.RegularExpressions.Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Creates a <see cref="VocabularyBuilder"/> whose string patterns add <paramref name="regexOptions"/> to the default options.
     /// </summary>
     /// <param name="regexOptions">Added to the default options.</param>
-    public static VocabularyBuilder Create(RegexOptions regexOptions) => new(regexOptions, Regex.InfiniteMatchTimeout);
+    public static VocabularyBuilder Create(RegexOptions regexOptions) => new(regexOptions, System.Text.RegularExpressions.Regex.InfiniteMatchTimeout);
 
     /// <inheritdoc cref="Create(RegexOptions)"/>
     /// <param name="regexOptions">Added to the default options.</param>
-    /// <param name="matchTimeout">Per match attempt, or <see cref="Regex.InfiniteMatchTimeout"/>.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="matchTimeout"/> is not a valid <see cref="Regex"/> timeout.</exception>
+    /// <param name="matchTimeout">Per match attempt, or <see cref="System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="matchTimeout"/> is not a valid <see cref="System.Text.RegularExpressions.Regex"/> timeout.</exception>
     public static VocabularyBuilder Create(RegexOptions regexOptions, TimeSpan matchTimeout) =>
-        matchTimeout == Regex.InfiniteMatchTimeout || matchTimeout > TimeSpan.Zero && matchTimeout <= MaxMatchTimeout
+        matchTimeout == System.Text.RegularExpressions.Regex.InfiniteMatchTimeout || matchTimeout > TimeSpan.Zero && matchTimeout <= MaxMatchTimeout
             ? new(regexOptions, matchTimeout)
             : throw new ArgumentOutOfRangeException(nameof(matchTimeout), matchTimeout, "The match timeout must be positive and at most about 24 days, or Regex.InfiniteMatchTimeout.");
 
@@ -55,7 +55,7 @@ public sealed class VocabularyBuilder
     /// </summary>
     /// <param name="pattern">The regular expression.</param>
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
-    public VocabularyBuilder Match(
+    public VocabularyBuilder Regex(
         string pattern,
         uint tokenId)
     {
@@ -64,19 +64,47 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a <see cref="Regex"/> to the match list.
+    /// Adds a <see cref="System.Text.RegularExpressions.Regex"/> to the match list.
     /// </summary>
     /// <param name="regex">The regex.</param>
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
-    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
-    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
-    public VocabularyBuilder Match(
+    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/remarks"/>
+    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/exception"/>
+    public VocabularyBuilder Regex(
         Regex regex,
         uint tokenId)
     {
         matchPatterns.Add(Pattern.New(regex, tokenId));
         return this;
     }
+
+    /// <summary>
+    /// Adds text to the match list, matched exactly without a regex.
+    /// </summary>
+    /// <param name="text">The text to match; not empty.</param>
+    /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
+    /// <remarks>Compares ordinally, ignoring case (<see cref="StringComparison.OrdinalIgnoreCase"/>) when the builder's options include <see cref="RegexOptions.IgnoreCase"/>. Other options do not apply.</remarks>
+    public VocabularyBuilder Literal(
+        string text,
+        uint tokenId)
+    {
+        matchPatterns.Add(Pattern.Literal(text, tokenId, (regexOptions & RegexOptions.IgnoreCase) != 0));
+        return this;
+    }
+
+    /// <inheritdoc cref="Regex(string, uint)"/>
+    [Obsolete("Renamed to Regex.")]
+    public VocabularyBuilder Match(
+        string pattern,
+        uint tokenId) =>
+        Regex(pattern, tokenId);
+
+    /// <inheritdoc cref="Regex(System.Text.RegularExpressions.Regex, uint)"/>
+    [Obsolete("Renamed to Regex.")]
+    public VocabularyBuilder Match(
+        Regex regex,
+        uint tokenId) =>
+        Regex(regex, tokenId);
 
     /// <summary>
     /// Adds a set of patterns to the match list.
@@ -103,12 +131,12 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a <see cref="Regex"/> to the ignore list.
+    /// Adds a <see cref="System.Text.RegularExpressions.Regex"/> to the ignore list.
     /// </summary>
     /// <param name="regex">The regex.</param>
     /// <param name="tokenId">Unused.</param>
-    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
-    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
+    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/remarks"/>
+    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/exception"/>
     [Obsolete("Ignored patterns never surface a token, so the token id is unused. Call Ignore without it.")]
     public VocabularyBuilder Ignore(
         Regex regex,
@@ -129,11 +157,11 @@ public sealed class VocabularyBuilder
     }
 
     /// <summary>
-    /// Adds a <see cref="Regex"/> to the ignore list.
+    /// Adds a <see cref="System.Text.RegularExpressions.Regex"/> to the ignore list.
     /// </summary>
     /// <param name="regex">The regex.</param>
-    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/remarks"/>
-    /// <inheritdoc cref="Pattern.New(Regex, uint)" path="/exception"/>
+    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/remarks"/>
+    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/exception"/>
     public VocabularyBuilder Ignore(Regex regex)
     {
         ignorePatterns.Add(Pattern.New(regex, IgnoredTokenId));
