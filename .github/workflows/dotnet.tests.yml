@@ -3,7 +3,7 @@ name: .NET Tests
 on:
   push:
     branches: [ "main" ]
-    paths: [ "src/**", "tests/**", "samples/**", "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", ".editorconfig", "global.json", ".github/workflows/dotnet.tests.yml", ".github/actions/setup-dotnet/action.yml" ]
+    paths: [ "src/**", "tests/**", "samples/**", "bench/**", "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", ".editorconfig", "global.json", ".github/workflows/dotnet.tests.yml", ".github/actions/setup-dotnet/action.yml" ]
   pull_request:
     branches: [ "main" ]
 
@@ -33,7 +33,7 @@ jobs:
     - uses: actions/checkout@v7
     - uses: ./.github/actions/setup-dotnet
 
-    # Tests Lexi.slnx — the library, its unit tests, and the Math/Predicate samples with their suites.
+    # Tests Lexi.slnx — the library, its unit tests, and the Math/Predicate samples with their suites, and the benchmarks (build only).
     - name: Build
       run: dotnet build "Lexi.slnx" -c ${{ matrix.configuration }}
 
