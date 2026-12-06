@@ -3,15 +3,11 @@
 namespace Lexi;
 
 /// <summary>
-/// Builds the match and ignore pattern sets for a <see cref="Lexer"/>.
+/// Builds the pattern set for a <see cref="Lexer"/>.
 /// </summary>
 public sealed class VocabularyBuilder
 {
-    private readonly List<Pattern> matchPatterns = [];
-    private readonly List<Pattern> ignorePatterns = [];
-
-    // Ignored patterns never surface a symbol, so their token id is never read.
-    private const uint IgnoredTokenId = 0;
+    private readonly List<Pattern> patterns = [];
 
     private readonly RegexOptions regexOptions;
     private readonly TimeSpan matchTimeout;
@@ -48,10 +44,10 @@ public sealed class VocabularyBuilder
     /// <summary>
     /// Creates a <see cref="Lexer"/> from the patterns added so far.
     /// </summary>
-    public Lexer Build() => new([.. matchPatterns], [.. ignorePatterns]);
+    public Lexer Build() => new([.. patterns]);
 
     /// <summary>
-    /// Adds a regular expression to the match list.
+    /// Adds a regular expression to the vocabulary.
     /// </summary>
     /// <param name="pattern">The regular expression.</param>
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
@@ -59,12 +55,12 @@ public sealed class VocabularyBuilder
         string pattern,
         uint tokenId)
     {
-        matchPatterns.Add(Pattern.New(pattern, tokenId, regexOptions, matchTimeout));
+        patterns.Add(Pattern.New(pattern, tokenId, regexOptions, matchTimeout));
         return this;
     }
 
     /// <summary>
-    /// Adds a <see cref="System.Text.RegularExpressions.Regex"/> to the match list.
+    /// Adds a <see cref="System.Text.RegularExpressions.Regex"/> to the vocabulary.
     /// </summary>
     /// <param name="regex">The regex.</param>
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
@@ -74,12 +70,12 @@ public sealed class VocabularyBuilder
         Regex regex,
         uint tokenId)
     {
-        matchPatterns.Add(Pattern.New(regex, tokenId));
+        patterns.Add(Pattern.New(regex, tokenId));
         return this;
     }
 
     /// <summary>
-    /// Adds text to the match list, matched exactly without a regex.
+    /// Adds text to the vocabulary, matched exactly without a regex.
     /// </summary>
     /// <param name="text">The text to match; not empty.</param>
     /// <param name="tokenId">Less than <see cref="Pattern.NoMatch"/>.</param>
@@ -88,7 +84,7 @@ public sealed class VocabularyBuilder
         string text,
         uint tokenId)
     {
-        matchPatterns.Add(Pattern.Literal(text, tokenId, (regexOptions & RegexOptions.IgnoreCase) != 0));
+        patterns.Add(Pattern.Literal(text, tokenId, (regexOptions & RegexOptions.IgnoreCase) != 0));
         return this;
     }
 
@@ -107,88 +103,12 @@ public sealed class VocabularyBuilder
         Regex(regex, tokenId);
 
     /// <summary>
-    /// Adds a set of patterns to the match list.
+    /// Adds a set of patterns to the vocabulary.
     /// </summary>
     /// <param name="patterns">The patterns.</param>
     public VocabularyBuilder Match(Pattern[] patterns)
     {
-        matchPatterns.AddRange(patterns);
-        return this;
-    }
-
-    /// <summary>
-    /// Adds a regular expression to the ignore list.
-    /// </summary>
-    /// <param name="pattern">The regular expression.</param>
-    /// <param name="tokenId">Unused.</param>
-    [Obsolete("Ignored patterns never surface a token, so the token id is unused. Call Ignore without it.")]
-    public VocabularyBuilder Ignore(
-        string pattern,
-        uint tokenId)
-    {
-        ignorePatterns.Add(Pattern.New(pattern, tokenId, regexOptions, matchTimeout));
-        return this;
-    }
-
-    /// <summary>
-    /// Adds a <see cref="System.Text.RegularExpressions.Regex"/> to the ignore list.
-    /// </summary>
-    /// <param name="regex">The regex.</param>
-    /// <param name="tokenId">Unused.</param>
-    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/remarks"/>
-    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/exception"/>
-    [Obsolete("Ignored patterns never surface a token, so the token id is unused. Call Ignore without it.")]
-    public VocabularyBuilder Ignore(
-        Regex regex,
-        uint tokenId)
-    {
-        ignorePatterns.Add(Pattern.New(regex, tokenId));
-        return this;
-    }
-
-    /// <summary>
-    /// Adds a regular expression to the ignore list.
-    /// </summary>
-    /// <param name="pattern">The regular expression.</param>
-    public VocabularyBuilder Ignore(string pattern)
-    {
-        ignorePatterns.Add(Pattern.New(pattern, IgnoredTokenId, regexOptions, matchTimeout));
-        return this;
-    }
-
-    /// <summary>
-    /// Adds a <see cref="System.Text.RegularExpressions.Regex"/> to the ignore list.
-    /// </summary>
-    /// <param name="regex">The regex.</param>
-    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/remarks"/>
-    /// <inheritdoc cref="Pattern.New(System.Text.RegularExpressions.Regex, uint)" path="/exception"/>
-    public VocabularyBuilder Ignore(Regex regex)
-    {
-        ignorePatterns.Add(Pattern.New(regex, IgnoredTokenId));
-        return this;
-    }
-
-    /// <summary>
-    /// Adds text to the ignore list, matched exactly without a regex.
-    /// </summary>
-    /// <param name="text">The text to skip; not empty.</param>
-    /// <remarks>
-    /// Compares as <see cref="Literal(string, uint)"/> does. Ignore patterns run before match patterns, so the text is
-    /// skipped even at the start of a longer token; use a regex such as <c>Ignore(@"rem\b")</c> for a word.
-    /// </remarks>
-    public VocabularyBuilder IgnoreLiteral(string text)
-    {
-        ignorePatterns.Add(Pattern.Literal(text, IgnoredTokenId, (regexOptions & RegexOptions.IgnoreCase) != 0));
-        return this;
-    }
-
-    /// <summary>
-    /// Adds a set of patterns to the ignore list.
-    /// </summary>
-    /// <param name="patterns">The patterns.</param>
-    public VocabularyBuilder Ignore(Pattern[] patterns)
-    {
-        ignorePatterns.AddRange(patterns);
+        this.patterns.AddRange(patterns);
         return this;
     }
 }

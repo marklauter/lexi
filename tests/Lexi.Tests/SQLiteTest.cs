@@ -25,8 +25,7 @@ public sealed class SQLiteTest
         .Regex(nameof(StatementTokens.Insert), (uint)StatementTokens.Insert)
         .Regex(nameof(StatementTokens.Update), (uint)StatementTokens.Update)
         .Regex(nameof(StatementTokens.Delete), (uint)StatementTokens.Delete)
-        .Ignore(CommonPatterns.NewLine())
-        .Ignore(CommonPatterns.Whitespace())
+        .Regex(CommonPatterns.Whitespace(), (uint)StatementTokens.Whitespace)
         .Build();
 
     [Fact]

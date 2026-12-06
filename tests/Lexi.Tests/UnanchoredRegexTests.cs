@@ -13,16 +13,13 @@ public sealed partial class UnanchoredRegexTests
     [GeneratedRegex("[a-z]+")]
     private static partial Regex UnanchoredWord();
 
-    [GeneratedRegex(" ")]
-    private static partial Regex UnanchoredSpace();
-
     [GeneratedRegex("[a-z]+", RegexOptions.RightToLeft)]
     private static partial Regex RightToLeftWord();
 
     [Fact]
     public void Match_UnanchoredRegex_DoesNotMatchAheadOfOffset()
     {
-        var lexer = new Lexer([Pattern.New(UnanchoredWord(), Word)], []);
+        var lexer = new Lexer([Pattern.New(UnanchoredWord(), Word)]);
 
         var match = lexer.NextMatch("123abc");
 
@@ -38,28 +35,13 @@ public sealed partial class UnanchoredRegexTests
             [
                 Pattern.New(@"\d+", Number),
                 Pattern.New(UnanchoredWord(), Word),
-            ],
-            []);
+            ]);
 
         var match = lexer.NextMatch("1abc");
 
         Assert.Equal(Number, match.Symbol.TokenId);
         Assert.Equal(0, match.Symbol.Offset);
         Assert.Equal(1, match.Source.Offset);
-    }
-
-    [Fact]
-    public void Ignore_UnanchoredRegex_DoesNotSkipAheadOfOffset()
-    {
-        var lexer = VocabularyBuilder
-            .Create()
-            .Regex("[a-z]+", Word)
-            .Ignore(UnanchoredSpace())
-            .Build();
-
-        var match = lexer.NextMatch("ab cd");
-
-        Assert.Equal("ab", match.Source.ReadSymbol(in match.Symbol).ToString());
     }
 
     [Fact]

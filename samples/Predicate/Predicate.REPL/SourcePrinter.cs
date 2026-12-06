@@ -51,7 +51,11 @@ internal static class SourcePrinter
         {
             if (match.Symbol.IsMatch)
             {
-                symbols.Add(match.Symbol);
+                if (match.Symbol.TokenId != TokenIds.WHITE_SPACE)
+                {
+                    symbols.Add(match.Symbol);
+                }
+
                 match = lexer.NextMatch(match);
                 continue;
             }

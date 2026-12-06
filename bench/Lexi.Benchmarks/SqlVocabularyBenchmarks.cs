@@ -42,14 +42,14 @@ public class SqlVocabularyBenchmarks
 
         lexer = builder
             .Match(SqlCorpus.Values())
-            .Ignore(CommonPatterns.Whitespace())
-            .Ignore("--[^\n]*")
+            .Regex(CommonPatterns.Whitespace(), SqlCorpus.Trivia)
+            .Regex("--[^\n]*", SqlCorpus.Trivia)
             .Build();
 
         source = SqlCorpus.Source(200);
     }
 
-    /// <summary>Returns the token count.</summary>
+    /// <summary>Returns the count of tokens other than whitespace and comments.</summary>
     [Benchmark]
     public int Lex()
     {
@@ -57,7 +57,11 @@ public class SqlVocabularyBenchmarks
         var result = lexer.NextMatch(source);
         while (result.Symbol.IsMatch)
         {
-            ++count;
+            if (result.Symbol.TokenId != SqlCorpus.Trivia)
+            {
+                ++count;
+            }
+
             result = lexer.NextMatch(result);
         }
 

@@ -13,6 +13,9 @@ internal static class SymbolExtensions
 
 internal sealed class TokenIds
 {
+    // trivia: the parser skips it
+    public const uint WHITE_SPACE = 0;
+
     // literals
     public const uint FALSE = 1001;
     public const uint TRUE = 1002;

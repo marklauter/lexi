@@ -26,18 +26,24 @@ Lexi targets .NET 10.
 ```csharp
 using Lexi;
 
+const uint Space = 0;
+
 var lexer = VocabularyBuilder
     .Create()
     .Regex(CommonPatterns.Identifier(), 1)
     .Regex(CommonPatterns.IntegerLiteral(), 2)
     .Literal("=", 3)
-    .Ignore(CommonPatterns.Whitespace())
+    .Regex(CommonPatterns.Whitespace(), Space)
     .Build();
 
 var match = lexer.NextMatch("answer = 42");
 while (match.Symbol.IsMatch)
 {
-    Console.WriteLine($"{match.Symbol.TokenId}: {match.Source.ReadSymbol(in match.Symbol)}");
+    if (match.Symbol.TokenId != Space)
+    {
+        Console.WriteLine($"{match.Symbol.TokenId}: {match.Source.ReadSymbol(in match.Symbol)}");
+    }
+
     match = lexer.NextMatch(match);
 }
 // 1: answer
@@ -45,7 +51,7 @@ while (match.Symbol.IsMatch)
 // 2: 42
 ```
 
-Each `NextMatch` returns a `MatchResult`: the `Symbol` read and the `Source` to continue from. The loop ends at end of source, or at a character no pattern matches.
+Each `NextMatch` returns a `MatchResult`: the `Symbol` read and the `Source` to continue from. The loop ends at end of source, or at a character no pattern matches. The lexer returns every match, whitespace and comments included; the caller decides which tokens to skip.
 
 ## Where to go next
 
