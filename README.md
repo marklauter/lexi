@@ -1,9 +1,9 @@
-[![.NET Tests](https://github.com/marklauter/lexi/actions/workflows/dotnet.tests.yml/badge.svg)](https://github.com/marklauter/lexi/actions/workflows/dotnet.tests.yml)
-[![.NET Publish](https://github.com/marklauter/lexi/actions/workflows/dotnet.publish.yml/badge.svg?event=release)](https://github.com/marklauter/lexi/actions/workflows/dotnet.publish.yml)
+[![.NET Tests](https://github.com/msl-armory/lexi/actions/workflows/dotnet.tests.yml/badge.svg)](https://github.com/msl-armory/lexi/actions/workflows/dotnet.tests.yml)
+[![.NET Publish](https://github.com/msl-armory/lexi/actions/workflows/dotnet.publish.yml/badge.svg?event=release)](https://github.com/msl-armory/lexi/actions/workflows/dotnet.publish.yml)
 [![NuGet](https://img.shields.io/nuget/v/MSL.Lexi?logo=nuget)](https://www.nuget.org/packages/MSL.Lexi/)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0/)
 
-![MSL Armory](https://raw.githubusercontent.com/marklauter/lexi/main/images/msl.armory.small.png "MSL Armory")
+![MSL Armory](https://raw.githubusercontent.com/msl-armory/lexi/main/images/msl.armory.small.png "MSL Armory")
 
 # Lexi
 
@@ -11,7 +11,7 @@
 
 Lexi is a zero-allocation lexer for .NET. You declare a vocabulary of regex and literal patterns, each mapped to a token id. The lexer reads the source one token at a time. The longest match wins, and a tie goes to the pattern registered first.
 
-The [wiki](https://github.com/marklauter/lexi/wiki) is the full documentation: a getting-started tutorial, reference pages, two sample parsers, and upgrade guides.
+The [wiki](https://github.com/msl-armory/lexi/wiki) is the full documentation: a getting-started tutorial, reference pages, two sample parsers, and upgrade guides.
 
 ## Install
 
@@ -49,11 +49,11 @@ Each `NextMatch` returns a `MatchResult`: the `Symbol` read and the `Source` to 
 
 ## Where to go next
 
-- **New to Lexi?** Start with [Getting started](https://github.com/marklauter/lexi/wiki/Getting-Started).
-- **Building a vocabulary?** See [Vocabulary](https://github.com/marklauter/lexi/wiki/Vocabulary) for patterns, anchoring, options and match timeouts.
-- **Reading tokens?** See [Lexing](https://github.com/marklauter/lexi/wiki/Lexing) for symbols, end of source and lex errors.
-- **Want a full parser?** Walk through the [Math](https://github.com/marklauter/lexi/wiki/Sample-Math) and [Predicate](https://github.com/marklauter/lexi/wiki/Sample-Predicate) samples.
-- **Upgrading?** See [Upgrading](https://github.com/marklauter/lexi/wiki/Upgrading) for v2 to v3 and v3 to v4.
+- **New to Lexi?** Start with [Getting started](https://github.com/msl-armory/lexi/wiki/Getting-Started).
+- **Building a vocabulary?** See [Vocabulary](https://github.com/msl-armory/lexi/wiki/Vocabulary) for patterns, anchoring, options and match timeouts.
+- **Reading tokens?** See [Lexing](https://github.com/msl-armory/lexi/wiki/Lexing) for symbols, end of source and lex errors.
+- **Want a full parser?** Walk through the [Math](https://github.com/msl-armory/lexi/wiki/Sample-Math) and [Predicate](https://github.com/msl-armory/lexi/wiki/Sample-Predicate) samples.
+- **Upgrading?** See [Upgrading](https://github.com/msl-armory/lexi/wiki/Upgrading) for v2 to v3 and v3 to v4.
 
 ---
-[Repository](https://github.com/marklauter/lexi) · [NuGet](https://www.nuget.org/packages/MSL.Lexi/) · [MIT License](https://github.com/marklauter/lexi/blob/main/LICENSE) · [Report an issue](https://github.com/marklauter/lexi/issues)
+[Repository](https://github.com/msl-armory/lexi) · [NuGet](https://www.nuget.org/packages/MSL.Lexi/) · [MIT License](https://github.com/msl-armory/lexi/blob/main/LICENSE) · [Report an issue](https://github.com/msl-armory/lexi/issues)

@@ -8,8 +8,8 @@
 		<Authors>Mark Lauter</Authors>
 		<Description>Lexi: A regular expression based lexer for dotnet.</Description>
 		<Copyright>Copyright (c) 2024 Mark Lauter</Copyright>
-		<PackageProjectUrl>https://github.com/marklauter/lexi</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/marklauter/lexi</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/msl-armory/lexi</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/msl-armory/lexi</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>lexer MSL lexi tokenizer lexical analyzer scanner regex</PackageTags>
 		<NeutralLanguage>en-US</NeutralLanguage>
