@@ -19,6 +19,9 @@
   <Folder Name="/tests/">
     <Project Path="tests/Lexi.Tests/Lexi.Tests.csproj" />
   </Folder>
+  <Folder Name="/bench/">
+    <Project Path="bench/Lexi.Benchmarks/Lexi.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Math/Math.Parsing/Math.Parsing.csproj" />
     <Project Path="samples/Math/Math.Parsing.Tests/Math.Parsing.Tests.csproj" />

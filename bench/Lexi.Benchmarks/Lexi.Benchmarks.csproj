@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<IsPackable>false</IsPackable>
+		<!-- CA1515: BenchmarkDotNet requires public benchmark types. CA5394: a seeded Random keeps the source the same every run. -->
+		<NoWarn>$(NoWarn);CA1515;CA5394</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="BenchmarkDotNet" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Lexi\Lexi.csproj" />
+	</ItemGroup>
+
+</Project>
