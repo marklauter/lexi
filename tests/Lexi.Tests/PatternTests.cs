@@ -89,7 +89,7 @@ public sealed class PatternTests
     [Fact]
     public void New_WithTimeout_CatastrophicPattern_ThrowsRegexMatchTimeout()
     {
-        var lexer = new Lexer([Pattern.New("(a|aa)+c", 1, RegexOptions.None, TimeSpan.FromMilliseconds(10))], []);
+        var lexer = new Lexer([Pattern.New("(a|aa)+c", 1, RegexOptions.None, TimeSpan.FromMilliseconds(10))]);
 
         _ = Assert.Throws<RegexMatchTimeoutException>(() => lexer.NextMatch(new string('a', 40) + "!"));
     }

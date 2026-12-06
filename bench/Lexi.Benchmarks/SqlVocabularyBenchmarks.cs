@@ -42,8 +42,8 @@ public class SqlVocabularyBenchmarks
 
         lexer = builder
             .Match(SqlCorpus.Values())
-            .Ignore(CommonPatterns.Whitespace())
-            .Ignore("--[^\n]*")
+            .Regex(CommonPatterns.Whitespace(), SqlCorpus.Trivia)
+            .Regex("--[^\n]*", SqlCorpus.Trivia)
             .Build();
 
         source = SqlCorpus.Source(200);

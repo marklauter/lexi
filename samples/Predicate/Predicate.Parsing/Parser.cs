@@ -44,32 +44,32 @@ public sealed class Parser(Lexer lexer)
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        var matchResult = lexer.NextMatch(source);
+        var matchResult = Next(new Source(source));
         Expect(in matchResult, TokenIds.FROM, "'from'");
 
-        matchResult = lexer.NextMatch(matchResult);
+        matchResult = Next(matchResult);
         var from = ParseIdentifier(in matchResult, "identifier");
 
-        matchResult = lexer.NextMatch(matchResult);
+        matchResult = Next(matchResult);
         Expect(in matchResult, TokenIds.WHERE, "'where'");
 
-        var predicate = ParseLogicalOr(lexer.NextMatch(matchResult));
-        matchResult = lexer.NextMatch(predicate.MatchResult);
+        var predicate = ParseLogicalOr(Next(matchResult));
+        matchResult = Next(predicate.MatchResult);
 
         int? skip = null;
         if (matchResult.Symbol.TokenId == TokenIds.SKIP)
         {
-            matchResult = lexer.NextMatch(matchResult);
+            matchResult = Next(matchResult);
             skip = ParseCount(in matchResult);
-            matchResult = lexer.NextMatch(matchResult);
+            matchResult = Next(matchResult);
         }
 
         int? take = null;
         if (matchResult.Symbol.TokenId == TokenIds.TAKE)
         {
-            matchResult = lexer.NextMatch(matchResult);
+            matchResult = Next(matchResult);
             take = ParseCount(in matchResult);
-            matchResult = lexer.NextMatch(matchResult);
+            matchResult = Next(matchResult);
         }
 
         return matchResult.Symbol.IsEndOfSource
@@ -85,15 +85,15 @@ public sealed class Parser(Lexer lexer)
     {
         var left = ParseLogicalAnd(matchResult);
 
-        matchResult = lexer.NextMatch(left.MatchResult);
+        matchResult = Next(left.MatchResult);
         while (matchResult.Symbol.TokenId == TokenIds.LOGICAL_OR)
         {
-            var right = ParseLogicalAnd(lexer.NextMatch(matchResult));
+            var right = ParseLogicalAnd(Next(matchResult));
             left = new(
                 new LogicalExpression(left.Expression, LogicalOperators.Or, right.Expression),
                 right.MatchResult);
 
-            matchResult = lexer.NextMatch(right.MatchResult);
+            matchResult = Next(right.MatchResult);
         }
 
         return left;
@@ -103,15 +103,15 @@ public sealed class Parser(Lexer lexer)
     {
         var left = ParseComparison(matchResult);
 
-        matchResult = lexer.NextMatch(left.MatchResult);
+        matchResult = Next(left.MatchResult);
         while (matchResult.Symbol.TokenId == TokenIds.LOGICAL_AND)
         {
-            var right = ParseComparison(lexer.NextMatch(matchResult));
+            var right = ParseComparison(Next(matchResult));
             left = new(
                 new LogicalExpression(left.Expression, LogicalOperators.And, right.Expression),
                 right.MatchResult);
 
-            matchResult = lexer.NextMatch(right.MatchResult);
+            matchResult = Next(right.MatchResult);
         }
 
         return left;
@@ -126,12 +126,12 @@ public sealed class Parser(Lexer lexer)
 
         var left = ParseIdentifier(in matchResult, "identifier or '('");
 
-        matchResult = lexer.NextMatch(matchResult);
+        matchResult = Next(matchResult);
         var op = matchResult.Symbol.IsComparisonOperator()
             ? ComparisonOperator.FromUInt32(matchResult.Symbol.TokenId).Value
             : throw Unexpected(in matchResult, "comparison operator");
 
-        matchResult = lexer.NextMatch(matchResult);
+        matchResult = Next(matchResult);
         var right = ParseLiteral(in matchResult);
 
         return new(new ComparisonExpression(left, op, right), matchResult);
@@ -139,9 +139,9 @@ public sealed class Parser(Lexer lexer)
 
     private ParseResult ParseGroup(MatchResult matchResult)
     {
-        var inner = ParseLogicalOr(lexer.NextMatch(matchResult));
+        var inner = ParseLogicalOr(Next(matchResult));
 
-        matchResult = lexer.NextMatch(inner.MatchResult);
+        matchResult = Next(inner.MatchResult);
         return matchResult.Symbol.TokenId == TokenIds.CLOSE_PARENTHESIS
             ? new(new ParentheticalExpression(inner.Expression), matchResult)
             : throw Unexpected(in matchResult, "')'");
@@ -202,6 +202,20 @@ public sealed class Parser(Lexer lexer)
             throw Unexpected(in matchResult, expected);
         }
     }
+
+    // Whitespace is trivia: the lexer returns it, the parser steps over it.
+    private MatchResult Next(Source source)
+    {
+        var matchResult = lexer.NextMatch(source);
+        while (matchResult.Symbol.TokenId == TokenIds.WHITE_SPACE)
+        {
+            matchResult = lexer.NextMatch(matchResult);
+        }
+
+        return matchResult;
+    }
+
+    private MatchResult Next(MatchResult matchResult) => Next(matchResult.Source);
 
     private static ParseException Unexpected(ref readonly MatchResult matchResult, string expected) =>
         matchResult.Symbol.IsEndOfSource

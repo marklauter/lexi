@@ -8,7 +8,6 @@ public sealed class VocabularyBuilderTests
 {
     private const uint Word = 1;
     private const uint Number = 2;
-    private const uint Space = 3;
 
     [Fact]
     public void Create_NoArg_BuildsUsableLexer()
@@ -54,49 +53,6 @@ public sealed class VocabularyBuilderTests
     }
 
     [Fact]
-    [Obsolete("Covers the obsolete overload that takes a token id.")]
-    public void Ignore_StringOverloadWithTokenId_SkipsMatchedPrefix()
-    {
-        var lexer = VocabularyBuilder
-            .Create()
-            .Regex(@"[a-z]+", Word)
-            .Ignore(@"\s+", Space)
-            .Build();
-
-        var match = lexer.NextMatch("   abc");
-
-        Assert.Equal(Word, match.Symbol.TokenId);
-        Assert.Equal("abc", match.Source.ReadSymbol(in match.Symbol));
-    }
-
-    [Fact]
-    [Obsolete("Covers the obsolete overload that takes a token id.")]
-    public void Ignore_RegexOverloadWithTokenId_SkipsMatchedPrefix()
-    {
-        var lexer = VocabularyBuilder
-            .Create()
-            .Regex(@"[a-z]+", Word)
-            .Ignore(CommonPatterns.Whitespace(), Space)
-            .Build();
-
-        Assert.Equal(Word, lexer.NextMatch("  abc").Symbol.TokenId);
-    }
-
-    [Fact]
-    public void Ignore_PatternArray_SkipsAllMatchedPrefixes()
-    {
-        Pattern[] ignore = [Pattern.New(@"\s+", Space)];
-
-        var lexer = VocabularyBuilder
-            .Create()
-            .Regex(@"[a-z]+", Word)
-            .Ignore(ignore)
-            .Build();
-
-        Assert.Equal(Word, lexer.NextMatch(" abc").Symbol.TokenId);
-    }
-
-    [Fact]
     public void Create_WithRegexOptions_AppliesToStringPatterns()
     {
         var lexer = VocabularyBuilder
@@ -111,53 +67,11 @@ public sealed class VocabularyBuilderTests
     }
 
     [Fact]
-    public void Ignore_StringOverload_SkipsMatchedPrefix()
-    {
-        var lexer = VocabularyBuilder
-            .Create()
-            .Regex("[a-z]+", Word)
-            .Ignore(" +")
-            .Build();
-
-        var match = lexer.NextMatch("   abc");
-
-        Assert.Equal(Word, match.Symbol.TokenId);
-        Assert.Equal(3, match.Symbol.Offset);
-    }
-
-    [Fact]
-    public void Ignore_RegexOverload_SkipsMatchedPrefix()
-    {
-        var lexer = VocabularyBuilder
-            .Create()
-            .Regex("[a-z]+", Word)
-            .Ignore(CommonPatterns.Whitespace())
-            .Build();
-
-        var match = lexer.NextMatch("  abc");
-
-        Assert.Equal(Word, match.Symbol.TokenId);
-        Assert.Equal(2, match.Symbol.Offset);
-    }
-
-    [Fact]
     public void Create_WithTimeout_CatastrophicPattern_ThrowsRegexMatchTimeout()
     {
         var lexer = VocabularyBuilder
             .Create(RegexOptions.None, TimeSpan.FromMilliseconds(10))
             .Regex("(a|aa)+c", Word)
-            .Build();
-
-        _ = Assert.Throws<RegexMatchTimeoutException>(() => lexer.NextMatch(new string('a', 40) + "!"));
-    }
-
-    [Fact]
-    public void Create_WithTimeout_AppliesToIgnorePatterns()
-    {
-        var lexer = VocabularyBuilder
-            .Create(RegexOptions.None, TimeSpan.FromMilliseconds(10))
-            .Regex("!", Word)
-            .Ignore("(a|aa)+c")
             .Build();
 
         _ = Assert.Throws<RegexMatchTimeoutException>(() => lexer.NextMatch(new string('a', 40) + "!"));
@@ -226,37 +140,4 @@ public sealed class VocabularyBuilderTests
     public void Match_Regex_ForwardsToRegex() =>
         Assert.Equal(Word, VocabularyBuilder.Create().Match(CommonPatterns.Identifier(), Word).Build().NextMatch("abc").Symbol.TokenId);
 #pragma warning restore CS0618
-
-    [Fact]
-    public void IgnoreLiteral_SkipsTheText()
-    {
-        var lexer = VocabularyBuilder.Create()
-            .Regex("[a-z]+", Word)
-            .IgnoreLiteral(";")
-            .IgnoreLiteral(" ")
-            .Build();
-
-        var match = lexer.NextMatch("; ;abc");
-
-        Assert.Equal(Word, match.Symbol.TokenId);
-        Assert.Equal(3, match.Symbol.Offset);
-    }
-
-    [Fact]
-    public void IgnoreLiteral_FollowsTheBuildersIgnoreCase()
-    {
-        var lexer = VocabularyBuilder.Create(RegexOptions.IgnoreCase)
-            .Regex("[0-9]+", Number)
-            .IgnoreLiteral("rem")
-            .Build();
-
-        var match = lexer.NextMatch("REM42");
-
-        Assert.Equal(Number, match.Symbol.TokenId);
-        Assert.Equal(3, match.Symbol.Offset);
-    }
-
-    [Fact]
-    public void IgnoreLiteral_EmptyText_Throws() =>
-        Assert.Throws<ArgumentException>(() => VocabularyBuilder.Create().IgnoreLiteral(string.Empty));
 }

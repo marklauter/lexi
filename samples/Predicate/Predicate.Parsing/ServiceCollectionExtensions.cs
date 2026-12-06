@@ -45,8 +45,7 @@ public static class ServiceCollectionExtensions
             .Literal("<", TokenIds.LESS_THAN)
             .Literal("<=", TokenIds.LESS_THAN_OR_EQUAL)
             .Literal("!=", TokenIds.NOT_EQUAL)
-            .Ignore(CommonPatterns.Whitespace())
-            .Ignore(CommonPatterns.NewLine());
+            .Regex(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE);
 
         services.TryAddSingleton(serviceProvider => builder.Build());
         services.TryAddTransient<Parser>();

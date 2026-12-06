@@ -25,7 +25,7 @@ public sealed class Parser(Lexer lexer)
 
         var term = ParseTerm(new Source(source));
 
-        var next = lexer.NextMatch(term.MatchResult);
+        var next = Next(term.MatchResult);
         return next.Symbol.IsEndOfSource
             ? term.Expression
             : throw Unexpected(in next, "operator or end of source");
@@ -36,7 +36,7 @@ public sealed class Parser(Lexer lexer)
         var left = ParseFactor(script);
 
         var matchResult = left.MatchResult;
-        matchResult = lexer.NextMatch(matchResult);
+        matchResult = Next(matchResult);
 
         while (matchResult.Symbol.IsOperator()
             && matchResult.Symbol.IsTerm())
@@ -50,7 +50,7 @@ public sealed class Parser(Lexer lexer)
                 matchResult.Symbol.TokenId),
                 right.MatchResult);
 
-            matchResult = lexer.NextMatch(right.MatchResult);
+            matchResult = Next(right.MatchResult);
         }
 
         return left;
@@ -61,7 +61,7 @@ public sealed class Parser(Lexer lexer)
         var left = ParseValue(script);
 
         var matchResult = left.MatchResult;
-        matchResult = lexer.NextMatch(matchResult);
+        matchResult = Next(matchResult);
 
         while (matchResult.Symbol.IsOperator()
             && matchResult.Symbol.IsFactor())
@@ -75,7 +75,7 @@ public sealed class Parser(Lexer lexer)
                 matchResult.Symbol.TokenId),
                 right.MatchResult);
 
-            matchResult = lexer.NextMatch(right.MatchResult);
+            matchResult = Next(right.MatchResult);
         }
 
         return left;
@@ -83,14 +83,14 @@ public sealed class Parser(Lexer lexer)
 
     private ParseResult ParseValue(Source source)
     {
-        var matchResult = lexer.NextMatch(source);
+        var matchResult = Next(source);
 
         // Unary minus: fold a run of signs into one, in a loop, so a long run can't exhaust the stack.
         var negative = false;
         while (matchResult.Symbol.TokenId == TokenIds.SUBTRACT)
         {
             negative = !negative;
-            matchResult = lexer.NextMatch(matchResult);
+            matchResult = Next(matchResult);
         }
 
         if (matchResult.Symbol.IsNumericLiteral())
@@ -102,7 +102,7 @@ public sealed class Parser(Lexer lexer)
         {
             var term = ParseTerm(matchResult.Source);
 
-            matchResult = lexer.NextMatch(term.MatchResult);
+            matchResult = Next(term.MatchResult);
             if (matchResult.Symbol.IsCloseCircumfixDelimiter())
             {
                 Expression group = new Group(term.Expression);
@@ -114,6 +114,20 @@ public sealed class Parser(Lexer lexer)
 
         throw Unexpected(in matchResult, "number, minus or open parenthesis");
     }
+
+    // Whitespace is trivia: the lexer returns it, the parser steps over it.
+    private MatchResult Next(Source source)
+    {
+        var matchResult = lexer.NextMatch(source);
+        while (matchResult.Symbol.TokenId == TokenIds.WHITE_SPACE)
+        {
+            matchResult = lexer.NextMatch(matchResult);
+        }
+
+        return matchResult;
+    }
+
+    private MatchResult Next(MatchResult matchResult) => Next(matchResult.Source);
 
     private static ParseException Unexpected(ref readonly MatchResult matchResult, string expected) =>
         matchResult.Symbol.IsEndOfSource

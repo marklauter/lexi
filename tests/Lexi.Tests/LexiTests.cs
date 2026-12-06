@@ -28,7 +28,7 @@ public sealed class LexiTests(Lexer lexer)
     [InlineData("\"hello\"", TestToken.StringLiteral)]
     public void ReadsSymbol(string source, TestToken expectedId)
     {
-        var result = lexer.NextMatch(source);
+        var result = lexer.NextToken(source, (uint)TestToken.WhiteSpace);
         Assert.Equal((uint)expectedId, result.Symbol.TokenId);
         Assert.Equal(source, result.Source.ReadSymbol(in result.Symbol));
     }
@@ -50,7 +50,7 @@ public sealed class LexiTests(Lexer lexer)
         var nextSource = new Source(source);
         for (var i = 0; i < expectedId.Length; ++i)
         {
-            var result = lexer.NextMatch(nextSource);
+            var result = lexer.NextToken(nextSource, (uint)TestToken.WhiteSpace);
             Assert.Equal((uint)expectedId[i], result.Symbol.TokenId);
             var symbol = result.Symbol;
             Assert.Equal(symbols[i], result.Source.ReadSymbol(in symbol));
@@ -89,56 +89,55 @@ public sealed class LexiTests(Lexer lexer)
             .Regex("<", TokenIds.LESS_THAN)
             .Regex("<=", TokenIds.LESS_THAN_OR_EQUAL)
             .Regex("!=", TokenIds.NOT_EQUAL)
-            .Ignore(CommonPatterns.Whitespace())
-            .Ignore(CommonPatterns.NewLine())
+            .Regex(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE)
             .Build();
 
-        var match = lexer.NextMatch(source);
+        var match = lexer.NextToken(source, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.FROM, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.IDENTIFIER, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.WHERE, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.IDENTIFIER, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.STARTS_WITH, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.STRING_LITERAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.LOGICAL_AND, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.OPEN_PARENTHESIS, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.IDENTIFIER, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.EQUAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.STRING_LITERAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.LOGICAL_OR, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.IDENTIFIER, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.EQUAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.STRING_LITERAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.CLOSE_PARENTHESIS, match.Symbol.TokenId);
     }
 
@@ -158,35 +157,34 @@ public sealed class LexiTests(Lexer lexer)
             .Regex(@"\(", TokenIds.OPEN_PARENTHESIS)
             .Regex(@"\)", TokenIds.CLOSE_PARENTHESIS)
             .Regex("==|=", TokenIds.EQUAL)
-            .Ignore(CommonPatterns.Whitespace())
-            .Ignore(CommonPatterns.NewLine())
+            .Regex(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE)
             .Build();
 
-        var match = lexer.NextMatch(source);
+        var match = lexer.NextToken(source, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.OPEN_PARENTHESIS, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.IDENTIFIER, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.EQUAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.STRING_LITERAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.LOGICAL_OR, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.IDENTIFIER, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.EQUAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.STRING_LITERAL, match.Symbol.TokenId);
 
-        match = lexer.NextMatch(match);
+        match = lexer.NextToken(match, TokenIds.WHITE_SPACE);
         Assert.Equal(TokenIds.CLOSE_PARENTHESIS, match.Symbol.TokenId);
     }
 

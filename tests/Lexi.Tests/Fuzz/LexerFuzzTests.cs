@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Lexi.Tests.Fuzz;
 
 // Differential fuzzing: the lexer must produce the same token stream as a naive reference lexer built from the
-// documented rules (skip ignorables to a fixed point; longest match wins; ties go to the lowest pattern index;
+// documented rules (longest match wins; ties go to the lowest pattern index;
 // a match counts only if it starts at the current offset). Vocabularies and inputs are both random, drawn from
 // small alphabets so that patterns collide often. Run longer with the CsCheck_Time env var (seconds per property).
 // A Regex caches one runner; another test class using the same CommonPatterns singleton on another thread makes
@@ -35,8 +35,6 @@ public sealed partial class LexerFuzzTests
     private static partial Regex UnanchoredSpace();
 
     private static readonly Entry[] MatchPool = BuildMatchPool();
-
-    private static readonly Entry[] IgnorePool = BuildIgnorePool();
 
     private static Entry FromString(string pattern, string twin, string alphabet, uint tokenId) =>
         new(
@@ -75,7 +73,7 @@ public sealed partial class LexerFuzzTests
             ("a+", @"\Ga+", "a"), ("b*", @"\Gb*", "b"), ("b*a", @"\Gb*a", "ab"), ("a|ab", @"\G(a|ab)", "ab"),
             ("ab|a", @"\G(ab|a)", "ab"), (@"\d+", @"\G\d+", "019"), ("-", @"\G-", "-"), ("=", @"\G=", "="),
             ("==|=", @"\G(==|=)", "="), ("=|==", @"\G(=|==)", "="), ("[ab]+", @"\G[ab]+", "ab"),
-            (".", @"\G(?s:.)", string.Empty), ("a b", @"\Ga b", "a b"),
+            (".", @"\G(?s:.)", string.Empty), ("a b", @"\Ga b", "a b"), (" +", @"\G +", " "), ("\n", @"\G\n", "\n"),
         ];
         var pool = new List<Entry>();
         foreach (var (pattern, twin, alphabet) in strings)
@@ -91,17 +89,6 @@ public sealed partial class LexerFuzzTests
         pool.Add(FromLiteral("ab", false, "ab", (uint)pool.Count));
         pool.Add(FromLiteral("==", false, "=", (uint)pool.Count));
         pool.Add(FromLiteral("ab", true, "abAB", (uint)pool.Count));
-        return [.. pool];
-    }
-
-    private static Entry[] BuildIgnorePool()
-    {
-        var pool = new List<Entry>
-        {
-            FromString(" +", @"\G +", " ", 0),
-            FromString("\n", @"\G\n", "\n", 1),
-            FromString("-", @"\G-", "-", 2),
-        };
         pool.Add(FromRegex("CommonPatterns.Whitespace", CommonPatterns.Whitespace(), null, " \t\n", (uint)pool.Count));
         pool.Add(FromRegex("CommonPatterns.NewLine", CommonPatterns.NewLine(), null, "\r\n", (uint)pool.Count));
         pool.Add(FromRegex("unanchored space", UnanchoredSpace(), @"\G ", " ", (uint)pool.Count));
@@ -112,15 +99,14 @@ public sealed partial class LexerFuzzTests
     // Noise: characters no pattern in the pool matches except ".", so inputs also reach the lexer's error path.
     private const string Noise = "#?";
 
-    private static string Alphabet(Entry[] match, Entry[] ignore) =>
-        new([.. match.Concat(ignore).SelectMany(e => e.Alphabet).Concat(Noise).Distinct()]);
+    private static string Alphabet(Entry[] match) =>
+        new([.. match.SelectMany(e => e.Alphabet).Concat(Noise).Distinct()]);
 
     // Input is drawn from the chosen vocabulary's own alphabet plus noise, so patterns collide on real tokens.
-    private static readonly Gen<(Entry[] Match, Entry[] Ignore, string Input)> Case =
-        from match in Gen.Shuffle(MatchPool, 1, 6)
-        from ignore in Gen.Shuffle(IgnorePool, 0, 2)
-        from input in Gen.String[Gen.Char[Alphabet(match, ignore)], 0, 24]
-        select (match, ignore, input);
+    private static readonly Gen<(Entry[] Match, string Input)> Case =
+        from match in Gen.Shuffle(MatchPool, 1, 7)
+        from input in Gen.String[Gen.Char[Alphabet(match)], 0, 24]
+        select (match, input);
 
     private static int ReferenceMatch(Regex regex, string input, int offset)
     {
@@ -128,25 +114,12 @@ public sealed partial class LexerFuzzTests
         return match.Success && match.Index == offset ? match.Length : 0;
     }
 
-    private static List<(int Offset, int Length, uint TokenId)> ReferenceLex(Entry[] match, Entry[] ignore, string input)
+    private static List<(int Offset, int Length, uint TokenId)> ReferenceLex(Entry[] match, string input)
     {
         var tokens = new List<(int, int, uint)>();
         var offset = 0;
         while (true)
         {
-            bool advanced;
-            do
-            {
-                advanced = false;
-                foreach (var entry in ignore)
-                {
-                    var length = ReferenceMatch(entry.Reference, input, offset);
-                    offset += length;
-                    advanced |= length > 0;
-                }
-            }
-            while (advanced);
-
             if (offset >= input.Length)
             {
                 tokens.Add((offset, 0, Pattern.EndOfSource));
@@ -202,8 +175,8 @@ public sealed partial class LexerFuzzTests
         Case.Sample(
             c =>
             {
-                var lexer = new Lexer([.. c.Match.Select(e => e.Pattern)], [.. c.Ignore.Select(e => e.Pattern)]);
-                Assert.Equal(ReferenceLex(c.Match, c.Ignore, c.Input), Lex(lexer, c.Input));
+                var lexer = new Lexer([.. c.Match.Select(e => e.Pattern)]);
+                Assert.Equal(ReferenceLex(c.Match, c.Input), Lex(lexer, c.Input));
             },
             iter: 5_000,
             print: Describe);
@@ -213,15 +186,15 @@ public sealed partial class LexerFuzzTests
         Case.Sample(
             c =>
             {
-                var fromStrings = new Lexer([.. c.Match.Select(e => e.Pattern)], [.. c.Ignore.Select(e => e.Pattern)]);
-                var fromRegexes = new Lexer([.. c.Match.Select(e => e.Anchored)], [.. c.Ignore.Select(e => e.Anchored)]);
+                var fromStrings = new Lexer([.. c.Match.Select(e => e.Pattern)]);
+                var fromRegexes = new Lexer([.. c.Match.Select(e => e.Anchored)]);
                 Assert.Equal(Lex(fromStrings, c.Input), Lex(fromRegexes, c.Input));
             },
             iter: 5_000,
             print: Describe);
 
-    private static string Describe((Entry[] Match, Entry[] Ignore, string Input) c) =>
-        $"match [{string.Join(", ", c.Match.Select(e => e.Name))}] ignore [{string.Join(", ", c.Ignore.Select(e => e.Name))}] input \"{Escape(c.Input)}\"";
+    private static string Describe((Entry[] Match, string Input) c) =>
+        $"match [{string.Join(", ", c.Match.Select(e => e.Name))}] input \"{Escape(c.Input)}\"";
 
     private static string Escape(string input) => input
         .Replace("\r", "\\r", StringComparison.Ordinal)
@@ -247,7 +220,7 @@ public sealed partial class LexerFuzzTests
         Case.Sample(
             c =>
             {
-                var lexer = new Lexer([.. c.Match.Select(e => e.Pattern)], [.. c.Ignore.Select(e => e.Pattern)]);
+                var lexer = new Lexer([.. c.Match.Select(e => e.Pattern)]);
                 var warmup = CountTokens(lexer, c.Input);
 
                 var before = GC.GetAllocatedBytesForCurrentThread();

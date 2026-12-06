@@ -6,6 +6,7 @@ internal static class SqlCorpus
     internal const uint Identifier = 0;
     internal const uint Number = 1;
     internal const uint String = 2;
+    internal const uint Trivia = 3;
     internal const uint FirstOperator = 100;
     internal const uint FirstKeyword = 200;
 
@@ -59,23 +60,6 @@ internal static class SqlCorpus
         Pattern.New(@"\d+(\.\d+)?", Number),
         Pattern.New("'([^']|'')*'", String),
     ];
-
-    /// <summary>The keyword, operator, identifier, number and string patterns.</summary>
-    internal static VocabularyBuilder Vocabulary()
-    {
-        var builder = VocabularyBuilder.Create();
-        for (var i = 0; i < Keywords.Length; ++i)
-        {
-            _ = builder.Literal(Keywords[i], FirstKeyword + (uint)i);
-        }
-
-        for (var i = 0; i < Operators.Length; ++i)
-        {
-            _ = builder.Literal(Operators[i], FirstOperator + (uint)i);
-        }
-
-        return builder.Match(Values());
-    }
 
     internal static string Source(int statementCount)
     {

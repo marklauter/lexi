@@ -23,8 +23,7 @@ public static class ServiceCollectionExtensions
             .Literal("%", TokenIds.MODULUS)
             .Literal("(", TokenIds.OPEN_PARENTHESIS)
             .Literal(")", TokenIds.CLOSE_PARENTHESIS)
-            .Ignore(CommonPatterns.Whitespace())
-            .Ignore(CommonPatterns.NewLine());
+            .Regex(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE);
 
         services.TryAddSingleton(serviceProvider => builder.Build());
         services.TryAddTransient<Parser>();

@@ -3,17 +3,12 @@ namespace Lexi;
 /// <summary>
 /// Lexes source into symbols. Each <see cref="NextMatch(Source)"/> returns a <see cref="MatchResult"/>; pass it back for the next.
 /// </summary>
-/// <param name="matchPatterns">Patterns that produce tokens.</param>
-/// <param name="ignorePatterns">Patterns skipped between tokens.</param>
-public sealed class Lexer(
-    Pattern[] matchPatterns,
-    Pattern[] ignorePatterns)
+/// <param name="patterns">Patterns that produce tokens.</param>
+/// <remarks>Every match surfaces as a symbol, whitespace and comments included; the caller decides which to skip.</remarks>
+public sealed class Lexer(Pattern[] patterns)
 {
-    private readonly Pattern[] matchPatterns = matchPatterns
-        ?? throw new ArgumentNullException(nameof(matchPatterns));
-
-    private readonly Pattern[] ignorePatterns = ignorePatterns
-        ?? throw new ArgumentNullException(nameof(ignorePatterns));
+    private readonly Pattern[] patterns = patterns
+        ?? throw new ArgumentNullException(nameof(patterns));
 
     /// <summary>Returns the first match in <paramref name="source"/>.</summary>
     /// <param name="source">The source text.</param>
@@ -28,7 +23,7 @@ public sealed class Lexer(
     /// <param name="matchResult">The previous result.</param>
     public MatchResult NextMatch(MatchResult matchResult) => NextMatch(matchResult.Source);
 
-    /// <summary>Returns the match at the source offset, after skipping ignored text.</summary>
+    /// <summary>Returns the match at the source offset.</summary>
     /// <param name="source">The source.</param>
     /// <remarks>
     /// The longest match wins; ties go to the first registered pattern. With no match, the symbol is
@@ -43,19 +38,12 @@ public sealed class Lexer(
         }
 
         var span = source.Span;
-        var offset = NextOffset(span, source.Offset);
-
-        // Skipping ignore patterns can consume the rest of the source (trailing whitespace, comments).
-        // Report that as end-of-source, not a NoMatch — otherwise a streaming consumer sees a phantom error token.
-        if (offset >= span.Length)
-        {
-            return new(new Source(span, offset), new Symbol(offset, 0, Pattern.EndOfSource));
-        }
+        var offset = source.Offset;
 
         // Dragon book: perform all match tests, take the best (longest; ties to lowest pattern index).
         var best = new Symbol(offset, 0, Pattern.NoMatch);
         var bestIndex = int.MaxValue;
-        var patterns = matchPatterns;
+        var patterns = this.patterns;
         for (var i = 0; i < patterns.Length; ++i)
         {
             var candidate = patterns[i].Match(span, offset);
@@ -79,30 +67,5 @@ public sealed class Lexer(
         return best.IsMatch
             ? new(new Source(span, offset + best.Length), best)
             : new(new Source(span, offset), new Symbol(offset, 1, Pattern.NoMatch));
-    }
-
-    private int NextOffset(ReadOnlySpan<char> span, int offset)
-    {
-        // Loop until a full pass advances nothing: a single pass can't skip interleaved runs of
-        // different ignorables (e.g. whitespace then a comment then whitespace). Each match advances
-        // by at least one char (Symbol.IsMatch requires Length > 0), so this always terminates.
-        var patterns = ignorePatterns;
-        bool advanced;
-        do
-        {
-            advanced = false;
-            foreach (var pattern in patterns)
-            {
-                var match = pattern.Match(span, offset);
-                if (match.IsMatch)
-                {
-                    offset += match.Length;
-                    advanced = true;
-                }
-            }
-        }
-        while (advanced);
-
-        return offset;
     }
 }
