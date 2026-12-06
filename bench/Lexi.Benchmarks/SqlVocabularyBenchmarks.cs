@@ -49,7 +49,7 @@ public class SqlVocabularyBenchmarks
         source = SqlCorpus.Source(200);
     }
 
-    /// <summary>Returns the count of tokens other than whitespace and comments.</summary>
+    /// <summary>Returns the token count.</summary>
     [Benchmark]
     public int Lex()
     {
@@ -57,11 +57,7 @@ public class SqlVocabularyBenchmarks
         var result = lexer.NextMatch(source);
         while (result.Symbol.IsMatch)
         {
-            if (result.Symbol.TokenId != SqlCorpus.Trivia)
-            {
-                ++count;
-            }
-
+            ++count;
             result = lexer.NextMatch(result);
         }
 
