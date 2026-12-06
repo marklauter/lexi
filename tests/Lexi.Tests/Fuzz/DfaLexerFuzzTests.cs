@@ -134,9 +134,13 @@ public sealed partial class DfaLexerFuzzTests
                 var lexer = new DfaLexer([.. c.Match.Select(e => e.Pattern)]);
                 var warmup = CountTokens(lexer, c.Input);
 
+                // Building a DfaLexer allocates a large class map, which can start a background GC; a GC inside the
+                // window moves the thread's allocation count without any allocation, so the window forbids one.
+                Assert.True(GC.TryStartNoGCRegion(1 << 20));
                 var before = GC.GetAllocatedBytesForCurrentThread();
                 var count = CountTokens(lexer, c.Input);
                 var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                GC.EndNoGCRegion();
 
                 Assert.Equal(warmup, count);
                 Assert.Equal(0, allocated);
