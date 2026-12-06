@@ -6,7 +6,7 @@ namespace Lexi.Tests;
 [ExcludeFromCodeCoverage]
 internal static class LexerExtensions
 {
-    public static MatchResult NextToken(this Lexer lexer, Source source, uint trivia)
+    public static MatchResult NextToken(this ILexer lexer, Source source, uint trivia)
     {
         var match = lexer.NextMatch(source);
         while (match.Symbol.TokenId == trivia)
@@ -17,9 +17,9 @@ internal static class LexerExtensions
         return match;
     }
 
-    public static MatchResult NextToken(this Lexer lexer, MatchResult matchResult, uint trivia) =>
+    public static MatchResult NextToken(this ILexer lexer, MatchResult matchResult, uint trivia) =>
         lexer.NextToken(matchResult.Source, trivia);
 
-    public static MatchResult NextToken(this Lexer lexer, string source, uint trivia) =>
+    public static MatchResult NextToken(this ILexer lexer, string source, uint trivia) =>
         lexer.NextToken(new Source(source), trivia);
 }

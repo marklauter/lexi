@@ -53,6 +53,21 @@ while (match.Symbol.IsMatch)
 
 Each `NextMatch` returns a `MatchResult`: the `Symbol` read and the `Source` to continue from. The loop ends at end of source, or at a character no pattern matches. The lexer returns every match, whitespace and comments included; the caller decides which tokens to skip.
 
+## State machine lexer
+
+`BuildDfa()` compiles every pattern into one state machine and returns a `DfaLexer`. The time to read a token depends on the token's length, not on how many patterns the vocabulary holds. `Lexer` and `DfaLexer` both implement `ILexer`.
+
+```csharp
+ILexer lexer = VocabularyBuilder.Create()
+    .Regex(@"[a-zA-Z_]\w*", 1)
+    .Regex(@"-?\d+", 2)
+    .Literal("=", 3)
+    .Regex(@"\s+", Space)
+    .BuildDfa();
+```
+
+`DfaLexer` accepts literals and regex strings that use regular syntax: characters, escapes, character classes, `.`, `|`, groups and greedy quantifiers. Anchors, lookaround, backreferences, lazy quantifiers and `Regex` objects, including `CommonPatterns`, throw `NotSupportedException`. Within one pattern the longest match wins, so `a|ab` reads `ab` as one token. Ignoring case follows invariant ordinal rules, not the current culture.
+
 ## Where to go next
 
 - **New to Lexi?** Start with [Getting started](https://github.com/msl-armory/lexi/wiki/Getting-Started).

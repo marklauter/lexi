@@ -9,14 +9,16 @@ public sealed class LexerTests
     private const uint Number = 2;
     private const uint Space = 3;
 
-    [Fact]
-    public void Constructor_NullPatterns_Throws() =>
-        Assert.Throws<ArgumentNullException>(() => new Lexer(null!));
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void Constructor_NullPatterns_Throws(LexerKind kind) =>
+        Assert.Throws<ArgumentNullException>(() => kind.Create(null!));
 
-    [Fact]
-    public void NextMatch_StringOverload_MatchesFromOffsetZero()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_StringOverload_MatchesFromOffsetZero(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word)]);
 
         var match = lexer.NextMatch("abc");
 
@@ -25,18 +27,20 @@ public sealed class LexerTests
         Assert.Equal("abc", match.Source.ReadSymbol(in match.Symbol));
     }
 
-    [Fact]
-    public void NextMatch_StringOverload_NullSource_Throws()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_StringOverload_NullSource_Throws(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word)]);
 
         _ = Assert.Throws<ArgumentNullException>(() => lexer.NextMatch(null!));
     }
 
-    [Fact]
-    public void NextMatch_AtEndOfSource_ReturnsEndOfSourceSymbol()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_AtEndOfSource_ReturnsEndOfSourceSymbol(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word)]);
 
         var match = lexer.NextMatch(new Source("abc", 3));
 
@@ -44,10 +48,11 @@ public sealed class LexerTests
         Assert.Equal(Pattern.EndOfSource, match.Symbol.TokenId);
     }
 
-    [Fact]
-    public void NextMatch_LexingReachesEndOfSource()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_LexingReachesEndOfSource(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word)]);
 
         var first = lexer.NextMatch("abc");
         var second = lexer.NextMatch(first);
@@ -56,10 +61,11 @@ public sealed class LexerTests
         Assert.True(second.Symbol.IsEndOfSource);
     }
 
-    [Fact]
-    public void NextMatch_NoPatternMatches_ReturnsNoMatchAndDoesNotAdvance()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_NoPatternMatches_ReturnsNoMatchAndDoesNotAdvance(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word)]);
 
         var match = lexer.NextMatch("123");
 
@@ -68,28 +74,31 @@ public sealed class LexerTests
         Assert.Equal(0, match.Source.Offset);
     }
 
-    [Fact]
-    public void NextMatch_LongerMatchWins_RegardlessOfPatternOrder()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_LongerMatchWins_RegardlessOfPatternOrder(LexerKind kind)
     {
-        var shortFirst = new Lexer([Pattern.New(@"a", Word), Pattern.New(@"ab", Number)]);
-        var longFirst = new Lexer([Pattern.New(@"ab", Number), Pattern.New(@"a", Word)]);
+        var shortFirst = kind.Create([Pattern.New(@"a", Word), Pattern.New(@"ab", Number)]);
+        var longFirst = kind.Create([Pattern.New(@"ab", Number), Pattern.New(@"a", Word)]);
 
         Assert.Equal(Number, shortFirst.NextMatch("ab").Symbol.TokenId);
         Assert.Equal(Number, longFirst.NextMatch("ab").Symbol.TokenId);
     }
 
-    [Fact]
-    public void NextMatch_EqualLengthTie_LowestIndexWins()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_EqualLengthTie_LowestIndexWins(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"ab", Word), Pattern.New(@"a.", Number)]);
+        var lexer = kind.Create([Pattern.New(@"ab", Word), Pattern.New(@"a.", Number)]);
 
         Assert.Equal(Word, lexer.NextMatch("ab").Symbol.TokenId);
     }
 
-    [Fact]
-    public void NextMatch_WhitespaceIsAToken()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_WhitespaceIsAToken(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word), Pattern.New(@" +", Space)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word), Pattern.New(@" +", Space)]);
 
         var space = lexer.NextMatch("   abc");
         var word = lexer.NextMatch(space);
@@ -101,20 +110,22 @@ public sealed class LexerTests
         Assert.Equal("abc", word.Source.ReadSymbol(in word.Symbol));
     }
 
-    [Fact]
-    public void NextMatch_EmptySource_ReturnsEndOfSource()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_EmptySource_ReturnsEndOfSource(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word)]);
 
         var match = lexer.NextMatch("");
 
         Assert.True(match.Symbol.IsEndOfSource);
     }
 
-    [Fact]
-    public void NextMatch_MidStreamUnrecognizedInput_ReturnsNoMatchAtThatOffset()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_MidStreamUnrecognizedInput_ReturnsNoMatchAtThatOffset(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word), Pattern.New(@"\s+", Space)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word), Pattern.New(@"\s+", Space)]);
 
         var first = lexer.NextMatch("abc @@@");
         var space = lexer.NextMatch(first);
@@ -129,12 +140,13 @@ public sealed class LexerTests
         Assert.Equal("@", second.Source.Span.Slice(second.Symbol.Offset, second.Symbol.Length).ToString());
     }
 
-    [Fact]
-    public void NextMatch_ZeroWidthCapablePattern_ProducesNoTokenAndDoesNotAdvance()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_ZeroWidthCapablePattern_ProducesNoTokenAndDoesNotAdvance(LexerKind kind)
     {
         // \d* matches the empty string at a non-digit position. A zero-length match is not a token,
         // so the lexer must report NoMatch and hold the offset — never emit a zero-width symbol.
-        var lexer = new Lexer([Pattern.New(@"\d*", Number)]);
+        var lexer = kind.Create([Pattern.New(@"\d*", Number)]);
 
         var match = lexer.NextMatch("abc");
 
@@ -142,18 +154,20 @@ public sealed class LexerTests
         Assert.Equal(0, match.Source.Offset);
     }
 
-    [Fact]
-    public void NextMatch_ZeroWidthCapablePattern_DoesNotShadowALongerRealMatch()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_ZeroWidthCapablePattern_DoesNotShadowALongerRealMatch(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"\d*", Number), Pattern.New(@"[a-z]+", Word)]);
+        var lexer = kind.Create([Pattern.New(@"\d*", Number), Pattern.New(@"[a-z]+", Word)]);
 
         Assert.Equal(Word, lexer.NextMatch("abc").Symbol.TokenId);
     }
 
-    [Fact]
-    public void NextMatch_TrailingWhitespace_IsATokenBeforeEndOfSource()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_TrailingWhitespace_IsATokenBeforeEndOfSource(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word), Pattern.New(@" +", Space)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word), Pattern.New(@" +", Space)]);
 
         var first = lexer.NextMatch("abc ");
         var space = lexer.NextMatch(first);
@@ -164,10 +178,11 @@ public sealed class LexerTests
         Assert.True(end.Symbol.IsEndOfSource);
     }
 
-    [Fact]
-    public void NextMatch_MatchResultOverload_ContinuesFromPreviousSource()
+    [Theory]
+    [MemberData(nameof(LexerKinds.All), MemberType = typeof(LexerKinds))]
+    public void NextMatch_MatchResultOverload_ContinuesFromPreviousSource(LexerKind kind)
     {
-        var lexer = new Lexer([Pattern.New(@"[a-z]+", Word), Pattern.New(@"\d+", Number)]);
+        var lexer = kind.Create([Pattern.New(@"[a-z]+", Word), Pattern.New(@"\d+", Number)]);
 
         var first = lexer.NextMatch("abc123");
         var second = lexer.NextMatch(first);

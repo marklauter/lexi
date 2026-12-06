@@ -15,7 +15,13 @@ public class SqlVocabularyBenchmarks
         Literal,
     }
 
-    private Lexer lexer = null!;
+    public enum LexerKind
+    {
+        Lexer,
+        Dfa,
+    }
+
+    private ILexer lexer = null!;
     private string source = null!;
 
     [Params(0, 20, 60, 147)]
@@ -23,6 +29,9 @@ public class SqlVocabularyBenchmarks
 
     [Params(KeywordKind.Regex, KeywordKind.Literal)]
     public KeywordKind Kind { get; set; }
+
+    [Params(LexerKind.Lexer, LexerKind.Dfa)]
+    public LexerKind Engine { get; set; }
 
     [GlobalSetup]
     public void Setup()
@@ -40,11 +49,13 @@ public class SqlVocabularyBenchmarks
             _ = builder.Literal(SqlCorpus.Operators[i], SqlCorpus.FirstOperator + (uint)i);
         }
 
-        lexer = builder
-            .Match(SqlCorpus.Values())
-            .Regex(CommonPatterns.Whitespace(), SqlCorpus.Trivia)
-            .Regex("--[^\n]*", SqlCorpus.Trivia)
-            .Build();
+        // DfaLexer cannot compile a Regex object, so it takes whitespace as a string.
+        _ = builder.Match(SqlCorpus.Values());
+        _ = Engine == LexerKind.Lexer
+            ? builder.Regex(CommonPatterns.Whitespace(), SqlCorpus.Trivia)
+            : builder.Regex(@"\s+", SqlCorpus.Trivia);
+        _ = builder.Regex("--[^\n]*", SqlCorpus.Trivia);
+        lexer = Engine == LexerKind.Lexer ? builder.Build() : builder.BuildDfa();
 
         source = SqlCorpus.Source(200);
     }

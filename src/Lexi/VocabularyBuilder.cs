@@ -47,6 +47,12 @@ public sealed class VocabularyBuilder
     public Lexer Build() => new([.. patterns]);
 
     /// <summary>
+    /// Creates a <see cref="DfaLexer"/> from the patterns added so far.
+    /// </summary>
+    /// <inheritdoc cref="DfaLexer(Pattern[])" path="/exception"/>
+    public DfaLexer BuildDfa() => new([.. patterns]);
+
+    /// <summary>
     /// Adds a regular expression to the vocabulary.
     /// </summary>
     /// <param name="pattern">The regular expression.</param>
