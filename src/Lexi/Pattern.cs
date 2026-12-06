@@ -1,4 +1,6 @@
-﻿using System.Diagnostics;
+﻿using Lexi.Automata;
+using System.Diagnostics;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Lexi;
@@ -28,7 +30,7 @@ public abstract class Pattern
     public static Pattern New(string pattern, uint tokenId, RegexOptions regexOptions) =>
         (regexOptions & RegexOptions.RightToLeft) != 0
             ? throw new ArgumentException(RightToLeftMessage, nameof(regexOptions))
-            : new RegexPattern(Anchor(pattern, regexOptions, Regex.InfiniteMatchTimeout), tokenId);
+            : new StringRegexPattern(pattern, regexOptions, Regex.InfiniteMatchTimeout, tokenId);
 
     /// <inheritdoc cref="New(string, uint, RegexOptions)"/>
     /// <param name="pattern">The regular expression.</param>
@@ -38,7 +40,7 @@ public abstract class Pattern
     public static Pattern New(string pattern, uint tokenId, RegexOptions regexOptions, TimeSpan matchTimeout) =>
         (regexOptions & RegexOptions.RightToLeft) != 0
             ? throw new ArgumentException(RightToLeftMessage, nameof(regexOptions))
-            : new RegexPattern(Anchor(pattern, regexOptions, matchTimeout), tokenId);
+            : new StringRegexPattern(pattern, regexOptions, matchTimeout, tokenId);
 
     /// <summary>
     /// Creates a <see cref="Pattern"/> from a <see cref="Regex"/>.
@@ -50,7 +52,7 @@ public abstract class Pattern
     public static Pattern New(Regex regex, uint tokenId) =>
         regex is { RightToLeft: true }
             ? throw new ArgumentException(RightToLeftMessage, nameof(regex))
-            : new RegexPattern(regex, tokenId);
+            : new RegexObjectPattern(regex, tokenId);
 
     /// <summary>
     /// Creates a <see cref="Pattern"/> that matches <paramref name="text"/> exactly, without a regex.
@@ -85,12 +87,16 @@ public abstract class Pattern
     private static Regex Anchor(string pattern, RegexOptions regexOptions, TimeSpan matchTimeout) =>
         new(@$"\G(?:{pattern ?? throw new ArgumentNullException(nameof(pattern))})", DefaultRegexOptions | regexOptions, matchTimeout);
 
+    internal uint Token => tokenId;
+
     internal abstract Symbol Match(
         ReadOnlySpan<char> source,
         int offset);
 
-    [DebuggerDisplay("{tokenId}, {regex}")]
-    private sealed class RegexPattern(Regex regex, uint tokenId) : Pattern(tokenId)
+    // The pattern as automaton syntax, for DfaLexer.
+    internal abstract RegexNode Syntax();
+
+    private abstract class RegexPattern(Regex regex, uint tokenId) : Pattern(tokenId)
     {
         private readonly Regex regex = regex ?? throw new ArgumentNullException(nameof(regex));
 
@@ -115,6 +121,21 @@ public abstract class Pattern
         }
     }
 
+    [DebuggerDisplay("{tokenId}, {regex}")]
+    private sealed class RegexObjectPattern(Regex regex, uint tokenId) : RegexPattern(regex, tokenId)
+    {
+        internal override RegexNode Syntax() =>
+            throw new NotSupportedException("DfaLexer cannot compile a Regex object; pass the pattern as a string.");
+    }
+
+    // Keeps the pattern text so DfaLexer can parse it.
+    [DebuggerDisplay("{tokenId}, {pattern}")]
+    private sealed class StringRegexPattern(string pattern, RegexOptions regexOptions, TimeSpan matchTimeout, uint tokenId)
+        : RegexPattern(Anchor(pattern, regexOptions, matchTimeout), tokenId)
+    {
+        internal override RegexNode Syntax() => RegexParser.Parse(pattern, DefaultRegexOptions | regexOptions);
+    }
+
     [DebuggerDisplay("{tokenId}, {text}")]
     private sealed class LiteralPattern : Pattern
     {
@@ -129,12 +150,42 @@ public abstract class Pattern
             comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         }
 
-        // Ordinal comparisons compare UTF-16 units one to one, so a match is text.Length long.
+        // Ordinal comparisons, ignoring case or not, keep the length, so a match is text.Length long.
         internal override Symbol Match(
             ReadOnlySpan<char> source,
             int offset) =>
             source[offset..].StartsWith(text, comparison)
                 ? new(offset, text.Length, tokenId)
                 : new(offset, 0, tokenId | NoMatch);
+
+        internal override RegexNode Syntax()
+        {
+            if (comparison == StringComparison.Ordinal)
+            {
+                return Units(text);
+            }
+
+            var items = new List<RegexNode>(text.Length);
+            for (var i = 0; i < text.Length; ++i)
+            {
+                if (char.IsSurrogatePair(text, i))
+                {
+                    // OrdinalIgnoreCase case-maps a surrogate pair as one code point.
+                    var rune = new Rune(text[i], text[i + 1]);
+                    string[] forms = [rune.ToString(), Rune.ToUpperInvariant(rune).ToString(), Rune.ToLowerInvariant(rune).ToString()];
+                    items.Add(new AlternationNode([.. forms.Distinct(StringComparer.Ordinal).Select(Units)]));
+                    ++i;
+                }
+                else
+                {
+                    items.Add(new SetNode(CharSet.Of(text[i]).IgnoreCase()));
+                }
+            }
+
+            return new ConcatNode([.. items]);
+        }
+
+        private static ConcatNode Units(string units) =>
+            new([.. units.Select(c => (RegexNode)new SetNode(CharSet.Of(c)))]);
     }
 }

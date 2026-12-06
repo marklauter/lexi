@@ -5,7 +5,7 @@ namespace Lexi;
 /// </summary>
 /// <param name="patterns">Patterns that produce tokens.</param>
 /// <remarks>Every match surfaces as a symbol, whitespace and comments included; the caller decides which to skip.</remarks>
-public sealed class Lexer(Pattern[] patterns)
+public sealed class Lexer(Pattern[] patterns) : ILexer
 {
     private readonly Pattern[] patterns = patterns
         ?? throw new ArgumentNullException(nameof(patterns));
