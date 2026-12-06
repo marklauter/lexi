@@ -58,6 +58,8 @@ Each `NextMatch` returns a `MatchResult`: the `Symbol` read and the `Source` to 
 `BuildDfa()` compiles every pattern into one state machine and returns a `DfaLexer`. The time to read a token depends on the token's length, not on how many patterns the vocabulary holds. `Lexer` and `DfaLexer` both implement `ILexer`.
 
 ```csharp
+const uint Space = 0;
+
 ILexer lexer = VocabularyBuilder.Create()
     .Regex(@"[a-zA-Z_]\w*", 1)
     .Regex(@"-?\d+", 2)
@@ -71,10 +73,11 @@ ILexer lexer = VocabularyBuilder.Create()
 ## Where to go next
 
 - **New to Lexi?** Start with [Getting started](https://github.com/msl-armory/lexi/wiki/Getting-Started).
-- **Building a vocabulary?** See [Vocabulary](https://github.com/msl-armory/lexi/wiki/Vocabulary) for patterns, anchoring, options and match timeouts.
+- **Building a vocabulary?** See [Vocabulary](https://github.com/msl-armory/lexi/wiki/Vocabulary) for patterns, whitespace and comments, building a lexer, anchoring, options and match timeouts.
 - **Reading tokens?** See [Lexing](https://github.com/msl-armory/lexi/wiki/Lexing) for symbols, end of source and lex errors.
 - **Want a full parser?** Walk through the [Math](https://github.com/msl-armory/lexi/wiki/Sample-Math) and [Predicate](https://github.com/msl-armory/lexi/wiki/Sample-Predicate) samples.
-- **Upgrading?** See [Upgrading](https://github.com/msl-armory/lexi/wiki/Upgrading) for v2 to v3 and v3 to v4.
+- **How fast?** See [Benchmarks](https://github.com/msl-armory/lexi/wiki/Benchmarks) for both lexers and Superpower on a SQL vocabulary.
+- **Upgrading?** See [Upgrading](https://github.com/msl-armory/lexi/wiki/Upgrading) for v2 to v3, v3 to v4, and v4 to v5.
 
 ---
 [Repository](https://github.com/msl-armory/lexi) · [NuGet](https://www.nuget.org/packages/MSL.Lexi/) · [MIT License](https://github.com/msl-armory/lexi/blob/main/LICENSE) · [Report an issue](https://github.com/msl-armory/lexi/issues)
