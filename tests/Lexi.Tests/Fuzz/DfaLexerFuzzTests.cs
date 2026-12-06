@@ -132,18 +132,32 @@ public sealed partial class DfaLexerFuzzTests
             c =>
             {
                 var lexer = new DfaLexer([.. c.Match.Select(e => e.Pattern)]);
-                var before = GC.GetAllocatedBytesForCurrentThread();
-                var result = lexer.NextMatch(c.Input);
-                while (result.Symbol.IsMatch)
-                {
-                    result = lexer.NextMatch(result);
-                }
+                var warmup = CountTokens(lexer, c.Input);
 
-                Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                var count = CountTokens(lexer, c.Input);
+                var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+                Assert.Equal(warmup, count);
+                Assert.Equal(0, allocated);
             },
             iter: 2_000,
             threads: 1,
             print: Describe);
+
+    // The first pass may allocate while the JIT compiles and tiers up the lex loop; the second must not.
+    private static int CountTokens(DfaLexer lexer, string input)
+    {
+        var count = 0;
+        var result = lexer.NextMatch(input);
+        while (result.Symbol.IsMatch)
+        {
+            ++count;
+            result = lexer.NextMatch(result);
+        }
+
+        return count;
+    }
 
     private static string Describe((Entry[] Match, string Input) c) =>
         $"match [{string.Join(", ", c.Match.Select(e => e.Name))}] input \"{c.Input.Replace("\n", "\\n", StringComparison.Ordinal)}\"";
