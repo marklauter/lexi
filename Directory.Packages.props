@@ -13,6 +13,7 @@
 	<ItemGroup>
 		<!-- Benchmarks -->
 		<PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+		<PackageVersion Include="Superpower" Version="3.2.1" />
 	</ItemGroup>
 
 	<ItemGroup>
