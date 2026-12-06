@@ -20,6 +20,7 @@ public sealed class DfaLexer : ILexer
     private readonly int classCount;
     private readonly int[] transitions;
     private readonly uint[] accepts;
+    private readonly int start;
 
     /// <summary>Compiles <paramref name="patterns"/> into a state machine.</summary>
     /// <param name="patterns">Patterns that produce tokens.</param>
@@ -33,6 +34,7 @@ public sealed class DfaLexer : ILexer
         classCount = dfa.ClassCount;
         transitions = dfa.Transitions;
         accepts = dfa.Accepts;
+        start = dfa.Start;
     }
 
     /// <inheritdoc/>
@@ -62,7 +64,7 @@ public sealed class DfaLexer : ILexer
         var accepts = this.accepts;
 
         // Run until the machine dies, remembering the last accepting position.
-        var state = Dfa.StartState;
+        var state = start;
         var tokenId = Pattern.NoMatch;
         var end = offset;
         for (var i = offset; i < span.Length; ++i)
